@@ -24,8 +24,8 @@ class AccesoTest {
     }
 
     @Test
-    void conUsuarioEntra() throws Exception {
-        mvc.perform(get("/auth/welcome").with(user("ana"))).andExpect(status().isOk());
+    void conUsuarioPropioEntra() throws Exception {
+        mvc.perform(formLogin().user("pepe").password("sanchez")).andExpect(authenticated());
     }
 
 }
