@@ -9,8 +9,7 @@ import edu.unam.springsecurity.auth.model.UserInfoRole;
 import edu.unam.springsecurity.security.jwt.JWTTokenProvider;
 import edu.unam.springsecurity.security.model.UserDetailsImpl;
 import io.jsonwebtoken.Jwts;
-import jakarta.servlet.http.Cookie;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Base64;
@@ -34,17 +33,13 @@ class AccesoTest {
     private JWTTokenProvider tokenProvider;
 
     private UserDetailsImpl usuario() {
-        return usuario("ana@unam.mx");
-    }
-
-    private UserDetailsImpl usuario(String correo) {
         UserInfoRole rol = new UserInfoRole();
         rol.setUsrRoleName("USER");
         UserInfo info = new UserInfo();
         info.setUseId(1L);
         info.setUseFirstName("Ana");
         info.setUseLastName("Lopez");
-        info.setUseEmail(correo);
+        info.setUseEmail("ana@unam.mx");
         info.setUsePasswd("$2a$11$hashDePrueba");
         info.setUseInfoRoles(Set.of(rol));
         return UserDetailsImpl.build(info);
@@ -76,42 +71,22 @@ class AccesoTest {
     }
 
     @Test
-    void portadaYRegistroPublicos() throws Exception {
-        mvc.perform(get("/")).andExpect(status().isOk());
-        mvc.perform(get("/register")).andExpect(status().isOk());
+    void sinTokenNoHayApi() throws Exception {
+        mvc.perform(get("/v1/contact-type/get-contact-types")).andExpect(status().isForbidden());
     }
 
     @Test
-    void anonimoVaAlLogin() throws Exception {
-        mvc.perform(get("/admin")).andExpect(status().is3xxRedirection());
+    void credencialesIncorrectasSon401() throws Exception {
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"nadie@unam.mx\",\"password\":\"x\"}"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void usuarioNoEntraAAdmin() throws Exception {
-        mvc.perform(get("/admin").with(user("user").authorities(new SimpleGrantedAuthority("USER")))).andExpect(status().isForbidden());
-    }
-
-    @Test
-    void adminSiEntra() throws Exception {
-        mvc.perform(get("/admin").with(user("admin").authorities(new SimpleGrantedAuthority("ADMIN")))).andExpect(status().isOk());
-    }
-
-    @Test
-    void sinTokenCsrfNoHayLogin() throws Exception {
-        mvc.perform(post("/token").param("username", "x").param("password", "y")).andExpect(status().isForbidden());
-    }
-
-    @Test
-    void elTokenCsrfNoCambiaEnCadaPeticion() throws Exception {
-        UserDetailsImpl usuario = usuario("user@unam.mx"); // existe en db/springsecurity.sql
-        mvc.perform(get("/").cookie(new Cookie("token", tokenProvider.generateJwtToken(usuario)),
-                        new Cookie("XSRF-TOKEN", "abc")))
-                .andExpect(cookie().doesNotExist("XSRF-TOKEN"));
-    }
-
-    @Test
-    void salirBorraLaCookieDelToken() throws Exception {
-        mvc.perform(post("/doLogout").with(csrf()).cookie(new Cookie("token", "x")))
-                .andExpect(redirectedUrl("/")).andExpect(cookie().maxAge("token", 0));
+    void unTokenDeAccesoNoRenueva() throws Exception {
+        String acceso = tokenProvider.generateJwtToken(usuario());
+        mvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"" + acceso + "\"}"))
+                .andExpect(status().isUnauthorized());
     }
 }

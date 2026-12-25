@@ -2,9 +2,7 @@ package edu.unam.springsecurity.security.service;
 
 import edu.unam.springsecurity.auth.model.UserInfo;
 import edu.unam.springsecurity.auth.repository.UserInfoRepository;
-import edu.unam.springsecurity.security.model.UserDetailsImpl;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
