@@ -57,6 +57,12 @@
 				</ul>
 			</li>
 			<li sec:authorize="!isAuthenticated()"><a href="/register"><i class="fa fa-registered"></i> Register </a></li>
+			<!-- Sin condicion: cuando el token de acceso caduca, la pagina ya se ve como anonima -->
+			<li>
+				<form th:action="@{/refresh}" method="post">
+					<a href="#" onclick="this.closest('form').submit(); return false;"><i class="fa fa-refresh"></i> Renew session </a>
+				</form>
+			</li>
 		</ul>
 	</div>
 </div>
