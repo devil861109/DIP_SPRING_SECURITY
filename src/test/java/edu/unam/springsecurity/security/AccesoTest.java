@@ -10,6 +10,7 @@ import edu.unam.springsecurity.security.jwt.JWTTokenProvider;
 import edu.unam.springsecurity.security.model.UserDetailsImpl;
 import io.jsonwebtoken.Jwts;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Base64;
@@ -20,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -72,7 +74,13 @@ class AccesoTest {
 
     @Test
     void sinTokenNoHayApi() throws Exception {
-        mvc.perform(get("/v1/contact-type/get-contact-types")).andExpect(status().isForbidden());
+        mvc.perform(get("/v1/contact-type/get-contact-types")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void sinPermisoEs403() throws Exception {
+        mvc.perform(get("/admin").with(user("ana").authorities(new SimpleGrantedAuthority("USER"))))
+                .andExpect(status().isForbidden());
     }
 
     @Test

@@ -54,7 +54,7 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
   curl http://localhost:8090/v1/contact-type/get-contact-types \
     -H "Authorization: Bearer $TOKEN"
   ```
-- Con una contraseña equivocada la respuesta es 401.
+- Con una contraseña equivocada, sin token o con uno caducado, la respuesta es 401.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
 
