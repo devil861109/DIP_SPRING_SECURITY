@@ -8,8 +8,8 @@
 </head>
 <body>
 <h1>Hola, <span th:text="${nombre ?: login}">usuario</span></h1>
-<img th:if="${foto}" th:src="${foto}" alt="Foto de perfil" width="96" height="96">
-<p>Usuario de GitHub: <span th:text="${login}">login</span></p>
+<p>Usuario: <span th:text="${login}">login</span></p>
+<p>Correo: <span th:text="${correo}">correo</span></p>
 <p>Roles: <span sec:authentication="authorities">[]</span></p>
 <p sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Administración</a></p>
 <form th:action="@{/logout}" method="post">

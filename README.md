@@ -1,42 +1,53 @@
-# Paso 13.1. Perfil, roles y salida
+# Paso 14. Entrar con Keycloak
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-GitHub dice quién es la persona. Qué puede hacer lo decide tu aplicación.
+El mismo código del paso 13.1 con un proveedor de identidad propio. Ahora es OpenID Connect y los roles vienen del proveedor.
 
-Rama de este paso: `v2/13-1-spring-security-oauth2-github-roles`
+Rama de este paso: `v2/14-spring-security-oauth2-keycloak`
 
-Rama anterior: `v2/13-spring-security-oauth2-github` · Rama siguiente: `v2/14-spring-security-oauth2-keycloak`
+Rama anterior: `v2/13-1-spring-security-oauth2-github-roles` · Rama siguiente: `v2/14-1-spring-security-oauth2-keycloak-api`
 
-**Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2.
+**Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2 y Docker.
 
 ## Qué se agrega en este paso
 
-- `config/RolesDeGitHub`: da ROLE_USER a todos y ROLE_ADMIN a los de la lista `app.admins`.
-- `SecurityConfiguration`: `/admin` por rol, página de inicio y salida.
-- `templates/`: perfil con foto, administración y botón de salir.
+- `docker-compose.yml` y `keycloak/import/`: Keycloak con el realm, los clientes, los roles y dos usuarios ya creados.
+- `application.yml`: basta `issuer-uri`; Spring descubre el resto.
+- `config/RolesDeKeycloak`: lee `realm_access.roles` del ID token.
+- `SecurityConfiguration`: la salida también cierra la sesión en Keycloak.
 
 ## Cómo ejecutarlo
 
-1. Registra una *OAuth App* en GitHub (Settings, Developer settings, OAuth Apps) con el callback `http://localhost:8080/login/oauth2/code/github` y exporta sus datos:
+1. Prepara los secretos locales y cambia los valores del archivo `.env`:
 
    ```bash
-   export GITHUB_CLIENT_ID=...
-   export GITHUB_CLIENT_SECRET=...
+   cp .env.example .env
    ```
 
-2. Arranca la aplicación:
+2. Levanta Keycloak en `http://localhost:8080`:
 
    ```bash
+   docker compose up -d
+   ```
+
+3. Arranca la aplicación con los secretos cargados:
+
+   ```bash
+   set -a; . ./.env; set +a
    ./mvnw spring-boot:run
    ```
 
-La aplicación queda en `http://localhost:8080`. En Windows usa `mvnw.cmd` y define las variables con `$env:NOMBRE="valor"`.
+La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd` y define las variables con `$env:NOMBRE="valor"`.
 
 ## Qué probar
 
-- Entra y abre `/admin`: responde 403.
-- Arranca con `APP_ADMINS=tu-login` y vuelve a entrar: ya abre.
-- Sal y vuelve a entrar: GitHub no pide la contraseña, porque su sesión sigue abierta.
+- Abre `http://localhost:8090`. Entra con `ana` (USER): `/admin` responde 403.
+- Entra con `luis` (USER y ADMIN): `/admin` abre.
+- Sal y vuelve a entrar: esta vez sí pide la contraseña.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
+
+## Para comentar en clase
+
+- El realm solo se importa la primera vez. Si cambias el JSON, borra el contenedor con `docker compose down` y vuelve a levantarlo.

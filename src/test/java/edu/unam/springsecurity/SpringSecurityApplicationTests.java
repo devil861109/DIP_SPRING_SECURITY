@@ -2,8 +2,10 @@ package edu.unam.springsecurity;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 
-@SpringBootTest(properties = {"GITHUB_CLIENT_ID=prueba", "GITHUB_CLIENT_SECRET=prueba"})
+@SpringBootTest
+@Import(KeycloakDePrueba.class)
 class SpringSecurityApplicationTests {
 
     @Test

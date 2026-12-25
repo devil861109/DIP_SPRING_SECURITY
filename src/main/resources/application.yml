@@ -1,0 +1,16 @@
+server:
+  port: ${SERVER_PORT:8090} # Keycloak ocupa el 8080
+
+spring:
+  security:
+    oauth2:
+      client:
+        provider:
+          keycloak:
+            issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/SpringBootAppTest}
+            user-name-attribute: preferred_username
+        registration:
+          keycloak:
+            client-id: springbootapitest
+            client-secret: ${KEYCLOAK_CLIENT_SECRET}
+            scope: openid,profile,email

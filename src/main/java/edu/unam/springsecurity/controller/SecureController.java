@@ -1,7 +1,7 @@
 package edu.unam.springsecurity.controller;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,10 +14,10 @@ public class SecureController {
     }
 
     @GetMapping("/perfil")
-    public String perfil(@AuthenticationPrincipal OAuth2User usuario, Model model) {
-        model.addAttribute("login", usuario.getAttribute("login"));
-        model.addAttribute("nombre", usuario.getAttribute("name"));
-        model.addAttribute("foto", usuario.getAttribute("avatar_url"));
+    public String perfil(@AuthenticationPrincipal OidcUser usuario, Model model) {
+        model.addAttribute("login", usuario.getPreferredUsername());
+        model.addAttribute("nombre", usuario.getFullName());
+        model.addAttribute("correo", usuario.getEmail());
         return "perfil";
     }
 

@@ -1,0 +1,15 @@
+# docker compose up  ->  http://localhost:8080
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev --import-realm
+    ports:
+      - "8080:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:?copia .env.example a .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?copia .env.example a .env}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?copia .env.example a .env}
+      KEYCLOAK_LECTOR_SECRET: ${KEYCLOAK_LECTOR_SECRET:?copia .env.example a .env}
+      ALUMNO_PASSWORD: ${ALUMNO_PASSWORD:?copia .env.example a .env}
+    volumes:
+      - ./keycloak/import:/opt/keycloak/data/import:ro
