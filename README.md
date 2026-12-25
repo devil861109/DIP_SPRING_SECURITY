@@ -1,19 +1,20 @@
-# Paso 3. Rutas por rol
+# Paso 4. Tu propia pantalla de login
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-Cada página pide un rol, y el menú muestra solo lo que el usuario puede abrir.
+El formulario que genera Spring se cambia por uno propio.
 
-Rama de este paso: `v2/3-spring-security-thymeleaf-integration2`
+Rama de este paso: `v2/4-spring-security-personalized-login`
 
-Rama anterior: `v2/2-spring-security-thymeleaf-integration` · Rama siguiente: `v2/4-spring-security-personalized-login`
+Rama anterior: `v2/3-spring-security-thymeleaf-integration2` · Rama siguiente: `v2/5-spring-security-personalized-logout`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2.
 
 ## Qué se agrega en este paso
 
-- `SecurityConfiguration`: `/user` pide USER, `/admin` pide ADMIN; dos usuarios en memoria.
-- `templates/`: atributos `sec:authorize` y `sec:authentication`.
+- `templates/login.html`: el formulario.
+- `HomeController`: `GET /login` y los manejadores de éxito y de error.
+- `SecurityConfiguration`: `loginPage("/login")`.
 
 ## Cómo ejecutarlo
 
@@ -27,12 +28,8 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
 
 ## Qué probar
 
-- Sin sesión, `/user` manda al login.
-- Con `user` / `password`, `/user` abre y `/admin` responde 403.
-- Con `admin` / `password` abren las dos.
+- Abre `/user`: ahora aparece tu pantalla.
+- Entra con `user` / `password` o `admin` / `password`.
+- Mira el código fuente de la página: Thymeleaf agregó el campo oculto `_csrf`.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
-
-## Para comentar en clase
-
-- Ocultar el enlace en la página no protege la ruta. Quien protege es `SecurityConfiguration`.
