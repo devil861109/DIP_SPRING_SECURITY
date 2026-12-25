@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -48,6 +48,7 @@
                                 <div class="clearfix"></div>
                             </div>
                             <div class="x_content">
+                                <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
                                 <form action="/pets" method="get" class="form-inline">
                                     <div class="form-group">
                                         <label for="status" style="margin-right: 10px;">Estado:</label>
@@ -109,9 +110,12 @@
                                                 <a class="btn btn-sm btn-info" th:href="@{'/pets/editar/' + ${p.id}}">
                                                     <i class="fa fa-pencil"></i> Editar
                                                 </a>
-                                                <a class="btn btn-sm btn-danger" th:href="@{'/pets/eliminar/' + ${p.id}}">
-                                                    <i class="fa fa-trash"></i> Eliminar
-                                                </a>
+                                                <form sec:authorize="hasAuthority('ADMIN')" th:action="@{/pets/eliminar/{id}(id=${p.id})}"
+                                                      method="post" style="display: inline;">
+                                                    <button type="submit" class="btn btn-sm btn-danger">
+                                                        <i class="fa fa-trash"></i> Eliminar
+                                                    </button>
+                                                </form>
                                             </div>
                                         </div>
                                     </li>

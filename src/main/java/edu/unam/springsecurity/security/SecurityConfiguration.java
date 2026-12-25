@@ -7,6 +7,7 @@ import edu.unam.springsecurity.security.service.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
@@ -53,6 +54,8 @@ public class SecurityConfiguration {
                         .requestMatchers("/admin").hasAnyAuthority("ADMIN")
                         .requestMatchers("/pokemon").hasAnyAuthority("ADMIN","USER")
                         .requestMatchers("/rickmorty").hasAnyAuthority("ADMIN","USER")
+                        // La regla mas especifica va primero: eliminar es solo de ADMIN
+                        .requestMatchers(HttpMethod.POST, "/pets/eliminar/*").hasAuthority("ADMIN")
                         .requestMatchers("/pets/**").hasAnyAuthority("ADMIN","USER")
                         .requestMatchers("/api/**").permitAll()
                         .anyRequest().authenticated()

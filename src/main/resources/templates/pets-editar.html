@@ -72,7 +72,7 @@
                                     <div class="form-group row">
                                         <label class="control-label col-md-3 col-sm-3">Foto (URL)</label>
                                         <div class="col-md-9 col-sm-9">
-                                            <input type="text" name="photoUrls" class="form-control" th:value="${pet.photoUrls[0]}" placeholder="https://ejemplo.com/foto.jpg">
+                                            <input type="text" name="photoUrls" class="form-control" th:value="${pet.photoUrls != null and !pet.photoUrls.isEmpty() ? pet.photoUrls[0] : ''}" placeholder="https://ejemplo.com/foto.jpg">
                                             <div style="margin-top: 10px;" th:if="${pet.photoUrls != null and !pet.photoUrls.isEmpty()}">
                                                 <img th:src="${pet.photoUrls[0]}" alt="foto" class="img-thumbnail" style="max-height: 180px;">
                                             </div>

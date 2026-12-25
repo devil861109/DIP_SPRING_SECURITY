@@ -1,44 +1,74 @@
 package edu.unam.springsecurity.system.service;
 
 import edu.unam.springsecurity.system.dto.PetDTO;
-import org.springframework.http.*;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PetStoreService {
 
-    private final String URL = "https://petstore.swagger.io/v2/pet/";
+    private final RestClient client;
 
-    private RestTemplate rest() {
-        return new RestTemplate();
+    public PetStoreService(@Qualifier("petStoreApi") RestClient client) {
+        this.client = client;
     }
 
     // GET by status
-    public PetDTO[] getByStatus(String status) {
-        return rest().getForObject(URL + "findByStatus?status=" + status, PetDTO[].class);
+    public List<PetDTO> getByStatus(String status) {
+        return client.get()
+                .uri("/pet/findByStatus?status={status}", status)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<PetDTO>>() {});
     }
 
     // GET by ID
-    public PetDTO getById(Long id) {
-        return rest().getForObject(URL + id, PetDTO.class);
+    public Optional<PetDTO> getById(Long id) {
+        try {
+            return Optional.ofNullable(client.get()
+                    .uri("/pet/{id}", id)
+                    .retrieve()
+                    .body(PetDTO.class));
+        } catch (HttpClientErrorException.NotFound e) {
+            return Optional.empty();
+        }
     }
 
     // CREATE
     public PetDTO create(PetDTO pet) {
-        return rest().postForObject(URL, pet, PetDTO.class);
+        return client.post()
+                .uri("/pet")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(pet)
+                .retrieve()
+                .body(PetDTO.class);
     }
 
-    // UPDATE
+    // UPDATE: PUT reemplaza la mascota completa
     public PetDTO update(PetDTO pet) {
-        HttpEntity<PetDTO> request = new HttpEntity<>(pet);
-        ResponseEntity<PetDTO> response =
-                rest().exchange(URL, HttpMethod.PUT, request, PetDTO.class);
-        return response.getBody();
+        return client.put()
+                .uri("/pet")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(pet)
+                .retrieve()
+                .body(PetDTO.class);
     }
 
-    // DELETE
+    // DELETE: si ya no existe, el resultado es el mismo
     public void delete(Long id) {
-        rest().delete(URL + id);
+        try {
+            client.delete()
+                    .uri("/pet/{id}", id)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (HttpClientErrorException.NotFound e) {
+            // ya estaba eliminada
+        }
     }
 }

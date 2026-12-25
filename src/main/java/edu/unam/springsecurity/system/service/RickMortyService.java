@@ -1,39 +1,44 @@
 package edu.unam.springsecurity.system.service;
 
 import edu.unam.springsecurity.system.dto.RickMortyCharacterDTO;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
 
-import java.util.List;
+import java.util.Optional;
 
 @Service
 public class RickMortyService {
 
-    private final String URL = "https://rickandmortyapi.com/api/character/";
+    private final RestClient client;
 
-    public RickMortyCharacterDTO getCharacter(String idOrName) {
-        RestTemplate rest = new RestTemplate();
-
-        // Si es número, consulta por ID
-        if (idOrName.matches("\\d+")) {
-            return rest.getForObject(URL + idOrName, RickMortyCharacterDTO.class);
-        }
-
-        // Si es nombre, consulta por búsqueda
-        String searchUrl = "https://rickandmortyapi.com/api/character/?name=" + idOrName;
-        RickMortySearchResponse response =
-                rest.getForObject(searchUrl, RickMortySearchResponse.class);
-
-        if (response != null && response.results != null && !response.results.isEmpty()) {
-            return response.results.get(0);
-        }
-
-        throw new RuntimeException("Personaje no encontrado");
+    public RickMortyService(@Qualifier("rickMortyApi") RestClient client) {
+        this.client = client;
     }
 
-    // DTO para búsqueda
-    public static class RickMortySearchResponse {
-        public List<RickMortyCharacterDTO> results;
+    /** Vacio si no existe. Si la API falla o no contesta, lanza RestClientException. */
+    public Optional<RickMortyCharacterDTO> getCharacter(String idOrName) {
+        String value = idOrName.trim();
+        try {
+            return value.matches("\\d+") ? findById(value) : findFirstByName(value);
+        } catch (HttpClientErrorException.NotFound e) {
+            return Optional.empty();
+        }
+    }
+
+    private Optional<RickMortyCharacterDTO> findById(String id) {
+        return Optional.ofNullable(client.get()
+                .uri("/character/{id}", id)
+                .retrieve()
+                .body(RickMortyCharacterDTO.class));
+    }
+
+    private Optional<RickMortyCharacterDTO> findFirstByName(String name) {
+        RickMortyCharacterDTO.Page page = client.get()
+                .uri("/character/?name={name}", name)
+                .retrieve()
+                .body(RickMortyCharacterDTO.Page.class);
+        return page == null ? Optional.empty() : page.results().stream().findFirst();
     }
 }
-

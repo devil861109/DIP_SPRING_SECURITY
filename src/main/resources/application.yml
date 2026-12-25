@@ -18,6 +18,17 @@ spring:
       hibernate:
         #dialect: ${SPRING_DDL_DIALECT:org.hibernate.dialect.MariaDBDialect}
         format_sql: ${SPRING_FORMAT_SQL:true}
+  # Tiempos de espera de RestClient: sin ellos, una API lenta detiene tu aplicacion
+  http:
+    clients:
+      connect-timeout: ${API_CONNECT_TIMEOUT:3s}
+      read-timeout: ${API_READ_TIMEOUT:5s}
+
+# APIs externas
+apis:
+  pokeapi: ${API_POKEAPI_URL:https://pokeapi.co/api/v2}
+  rickmorty: ${API_RICKMORTY_URL:https://rickandmortyapi.com/api}
+  petstore: ${API_PETSTORE_URL:https://petstore.swagger.io/v2}
 
 # LOGGING LEVEL
 logging:

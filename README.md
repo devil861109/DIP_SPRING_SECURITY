@@ -12,7 +12,10 @@ Rama anterior: `v2/11-1-spring-security-jwt-thymeleaf-refresh` · Rama siguiente
 
 ## Qué se agrega en este paso
 
-- `system/service/`: clientes de PokéAPI, Rick and Morty y Petstore.
+- `system/config/ApiClientsConfiguration`: un `RestClient` por API. `RestTemplate` está marcado para eliminarse desde Spring 7.1.
+- `application.yml`: las direcciones (`apis.*`) y los tiempos de espera (`spring.http.clients.*`).
+- `system/service/`: clientes de PokéAPI, Rick and Morty y Petstore. Distinguen «no existe» de «la API no responde».
+- `SecurityConfiguration`: eliminar una mascota es POST, lleva token CSRF y solo lo hace ADMIN.
 - `templates/`: una página para cada una y los formularios de mascotas.
 - `PROYECTO_FINAL.md`: el enunciado del proyecto.
 
@@ -35,5 +38,8 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
 ## Qué probar
 
 - Entra y abre `/pokemon`, `/rickmorty` y `/pets`. Necesitas conexión a internet.
+- Busca `pikachu` y luego un nombre inventado: el segundo dice «Pokémon no encontrado».
+- Arranca con `API_POKEAPI_URL=http://localhost:1` y busca otra vez: ahora dice que PokéAPI no responde.
+- Entra como USER a `/pets`: el botón Eliminar no aparece. Con ADMIN sí.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.

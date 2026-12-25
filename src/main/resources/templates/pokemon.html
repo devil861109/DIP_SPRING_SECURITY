@@ -80,8 +80,8 @@
                             <div class="x_content">
                                 <div class="row">
                                     <div class="col-md-4 col-sm-12 text-center">
-                                        <img th:src="${pokemon.sprites.front_default}" alt="sprite" class="img-responsive" style="display:inline-block;">
-                                        <img th:src="${pokemon.sprites.front_shiny}" alt="sprite shiny" class="img-responsive" style="display:inline-block;">
+                                        <img th:src="${pokemon.sprites.frontDefault}" alt="sprite" class="img-responsive" style="display:inline-block;">
+                                        <img th:src="${pokemon.sprites.frontShiny}" alt="sprite shiny" class="img-responsive" style="display:inline-block;">
                                     </div>
                                     <div class="col-md-8 col-sm-12">
                                         <div class="row">
@@ -127,7 +127,7 @@
                                                         <ul class="list-group">
                                                             <li class="list-group-item" th:each="a : ${pokemon.abilities}">
                                                                 <span th:text="${a.ability.name}"></span>
-                                                                <span th:if="${a.is_hidden}" class="badge">oculta</span>
+                                                                <span th:if="${a.hidden}" class="badge">oculta</span>
                                                             </li>
                                                         </ul>
                                                     </div>
@@ -143,7 +143,7 @@
                                                         <ul class="list-group">
                                                             <li class="list-group-item" th:each="s : ${pokemon.stats}">
                                                                 <strong th:text="${s.stat.name}"></strong>
-                                                                <span class="badge" th:text="${s.base_stat}"></span>
+                                                                <span class="badge" th:text="${s.baseStat}"></span>
                                                             </li>
                                                         </ul>
                                                     </div>

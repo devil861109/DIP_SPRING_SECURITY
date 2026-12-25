@@ -1,10 +1,10 @@
 package edu.unam.springsecurity.system.controller;
 
-import edu.unam.springsecurity.system.dto.RickMortyCharacterDTO;
 import edu.unam.springsecurity.system.service.RickMortyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -19,12 +19,13 @@ public class RickMortyController {
             @RequestParam(required = false) String personaje,
             Model model) {
 
-        if (personaje != null && !personaje.isEmpty()) {
+        if (personaje != null && !personaje.isBlank()) {
             try {
-                RickMortyCharacterDTO data = service.getCharacter(personaje);
-                model.addAttribute("personaje", data);
-            } catch (Exception e) {
-                model.addAttribute("error", "Personaje no encontrado");
+                service.getCharacter(personaje).ifPresentOrElse(
+                        data -> model.addAttribute("personaje", data),
+                        () -> model.addAttribute("error", "Personaje no encontrado"));
+            } catch (RestClientException e) {
+                model.addAttribute("error", "La API no responde. Intenta más tarde.");
             }
         }
 

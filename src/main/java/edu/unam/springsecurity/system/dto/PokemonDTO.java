@@ -1,90 +1,25 @@
 package edu.unam.springsecurity.system.dto;
 
-import lombok.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
-@Builder
-@Getter
-@Setter
-@ToString
-public class PokemonDTO {
-    private int id;
-    private String name;
-    private int height;
-    private int weight;
+/** Solo los datos que muestra la pagina. PokeAPI manda muchos mas y se ignoran. */
+public record PokemonDTO(int id, String name, int height, int weight, Sprites sprites,
+                         List<TypeSlot> types, List<AbilitySlot> abilities,
+                         List<MoveSlot> moves, List<StatSlot> stats) {
 
-    private Sprites sprites;
+    /** Casi todo en PokeAPI es un nombre dentro de otro objeto. */
+    public record NamedResource(String name) {}
 
-    private List<TypeSlot> types;
-    private List<AbilitySlot> abilities;
-    private List<MoveSlot> moves;
-    private List<StatSlot> stats;
+    public record Sprites(@JsonProperty("front_default") String frontDefault,
+                          @JsonProperty("front_shiny") String frontShiny) {}
 
-    // ---------------- SPRITES SIMPLIFICADOS ----------------
-    public static class Sprites {
-        public String front_default;
-        public String front_shiny;
-    }
+    public record TypeSlot(NamedResource type) {}
 
-    // ---------------- TIPOS ----------------
-    public static class TypeSlot {
-        public Type type;
+    public record AbilitySlot(NamedResource ability, @JsonProperty("is_hidden") boolean hidden) {}
 
-        public static class Type {
-            public String name;
-            public String url;
-        }
-    }
+    public record MoveSlot(NamedResource move) {}
 
-    // ---------------- HABILIDADES ----------------
-    public static class AbilitySlot {
-        public Ability ability;
-        public boolean is_hidden;
-        public int slot;
-
-        public static class Ability {
-            public String name;
-            public String url;
-        }
-    }
-
-    // ---------------- MOVIMIENTOS ----------------
-    public static class MoveSlot {
-        public Move move;
-        public List<VersionGroupDetail> version_group_details;
-
-        public static class Move {
-            public String name;
-            public String url;
-        }
-
-        public static class VersionGroupDetail {
-            public int level_learned_at;
-            public MoveLearnMethod move_learn_method;
-            public VersionGroup version_group;
-
-            public static class MoveLearnMethod {
-                public String name;
-                public String url;
-            }
-
-            public static class VersionGroup {
-                public String name;
-                public String url;
-            }
-        }
-    }
-
-    // ---------------- ESTADÍSTICAS BASE ----------------
-    public static class StatSlot {
-        public int base_stat;
-        public int effort;
-        public Stat stat;
-
-        public static class Stat {
-            public String name;
-            public String url;
-        }
-    }
+    public record StatSlot(@JsonProperty("base_stat") int baseStat, NamedResource stat) {}
 }
