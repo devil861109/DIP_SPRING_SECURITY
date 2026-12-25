@@ -1,20 +1,19 @@
-# Paso 2. Páginas con Thymeleaf
+# Paso 3. Rutas por rol
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-La aplicación ya tiene pantallas: inicio, usuario y administrador. Todavía son públicas.
+Cada página pide un rol, y el menú muestra solo lo que el usuario puede abrir.
 
-Rama de este paso: `v2/2-spring-security-thymeleaf-integration`
+Rama de este paso: `v2/3-spring-security-thymeleaf-integration2`
 
-Rama anterior: `v2/1-spring-security-disable-authentication-complete` · Rama siguiente: `v2/3-spring-security-thymeleaf-integration2`
+Rama anterior: `v2/2-spring-security-thymeleaf-integration` · Rama siguiente: `v2/4-spring-security-personalized-login`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2.
 
 ## Qué se agrega en este paso
 
-- `controller/HomeController` y los servicios que dan el texto de cada página.
-- `templates/`: páginas y fragmentos compartidos.
-- `SecurityConfiguration`: lista de rutas públicas.
+- `SecurityConfiguration`: `/user` pide USER, `/admin` pide ADMIN; dos usuarios en memoria.
+- `templates/`: atributos `sec:authorize` y `sec:authentication`.
 
 ## Cómo ejecutarlo
 
@@ -28,11 +27,12 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
 
 ## Qué probar
 
-- Abre `/`, `/user` y `/admin` sin iniciar sesión: las tres responden.
-- Abre una ruta que no esté en la lista, por ejemplo `/otra`: ya no pasa.
+- Sin sesión, `/user` manda al login.
+- Con `user` / `password`, `/user` abre y `/admin` responde 403.
+- Con `admin` / `password` abren las dos.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
 
 ## Para comentar en clase
 
-- Las rutas públicas se escriben una por una. Un `"/**"` en `permitAll()` abriría toda la aplicación y anularía las reglas que siguen.
+- Ocultar el enlace en la página no protege la ruta. Quien protege es `SecurityConfiguration`.

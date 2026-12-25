@@ -19,14 +19,29 @@ class AccesoTest {
     private MockMvc mvc;
 
     @Test
-    void vistasPublicas() throws Exception {
+    void portadaPublica() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk());
-        mvc.perform(get("/user")).andExpect(status().isOk());
     }
 
     @Test
-    void rutaNuevaCerrada() throws Exception {
-        mvc.perform(get("/reportes")).andExpect(status().isForbidden());
+    void anonimoVaAlLogin() throws Exception {
+        mvc.perform(get("/admin")).andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void usuarioNoEntraAAdmin() throws Exception {
+        mvc.perform(get("/admin").with(user("user").roles("USER"))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void adminSiEntra() throws Exception {
+        mvc.perform(get("/admin").with(user("admin").roles("USER", "ADMIN"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void loginCorrectoEIncorrecto() throws Exception {
+        mvc.perform(formLogin().user("user").password("password")).andExpect(authenticated());
+        mvc.perform(formLogin().user("user").password("mala")).andExpect(unauthenticated());
     }
 
 }
