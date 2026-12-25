@@ -33,7 +33,7 @@ public class SecurityConfiguration {
     }
 
     /**
-     * Autenticacion por comparacion: el LDAP compara la contrasena con el atributo userPassword.
+     * Autenticacion por comparacion: la aplicacion lee userPassword y compara la contrasena con el encoder.
      * Se usa aqui porque el LDIF mezcla formatos y hay que elegir el algoritmo en cada usuario.
      * Si tu LDAP valida las contrasenas, prefiere el bind del paso anterior.
      */
