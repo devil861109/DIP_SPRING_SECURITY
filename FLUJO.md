@@ -166,13 +166,13 @@ Ejemplo real en `HomeController`:
 
 ```java
 @GetMapping("/user")
-@PreAuthorize("hasRole('USER')")
+@PreAuthorize("hasAuthority('USER')")
 public String user(Model model) {
     ...
 }
 
 @GetMapping("/admin")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAuthority('ADMIN')")
 public String admin(Model model) {
     ...
 }

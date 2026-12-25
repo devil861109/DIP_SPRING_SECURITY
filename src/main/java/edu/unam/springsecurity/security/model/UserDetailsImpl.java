@@ -84,7 +84,7 @@ public class UserDetailsImpl implements UserDetails {
      */
     @Override
     public boolean isEnabled() {
-        return true;
+        return Integer.valueOf(1).equals(userInfo.getUseIdStatus()); // 1 = activo
     }
 
     /**

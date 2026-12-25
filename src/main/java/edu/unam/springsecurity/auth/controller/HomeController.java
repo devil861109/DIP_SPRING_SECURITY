@@ -81,6 +81,8 @@ public class HomeController {
 
 	@PostMapping("/process_register")
 	public String processRegister(UserInfoDTO user) throws UserInfoNotFoundException {
+		// El id nunca viene del formulario: con un id existente, save() sobrescribiria a ese usuario
+		user.setUseId(null);
 		user.setUseIdStatus(1);
 		Set<UserInfoRoleDTO> roles = new HashSet<>();
 		roles.add(UserInfoRoleDTO.builder().usrId(1L).build());
