@@ -1,30 +1,24 @@
-# Paso 8. Registro de usuarios
+# Paso 10. LDAP con UnboundID
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-Una persona nueva puede crear su cuenta.
+El login usa un directorio LDAP que arranca dentro de la aplicación. No hay que instalar un servidor.
 
-Rama de este paso: `v2/8-spring-security-user-registry`
+Rama de este paso: `v2/10-spring-security-ldap-unboundid`
 
-Rama anterior: `v2/7-spring-security-db-configuration` · Rama siguiente: `v2/10-spring-security-ldap-unboundid`
+Rama anterior: `v2/8-spring-security-user-registry` · Rama siguiente: `v2/10-1-spring-security-ldap-unboundid-unam`
 
-**Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior.
+**Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2.
 
 ## Qué se agrega en este paso
 
-- `HomeController`: `GET /register` y `POST /process_register`.
-- `templates/signup_form.html` y `register_success.html`.
-- `FLUJO.md`: el recorrido del login, clase por clase.
+- `pom.xml`: `spring-boot-starter-ldap` y `unboundid-ldapsdk`.
+- `ldap-data.ldif`: personas y grupos.
+- `SecurityConfiguration`: autenticación por *bind* y roles a partir de los grupos.
 
 ## Cómo ejecutarlo
 
-1. Carga la base de datos (una sola vez para todo el curso). El script crea `springsecurity`, los roles y dos usuarios:
-
-   ```bash
-   mariadb -u root -p < db/springsecurity.sql
-   ```
-
-2. Arranca la aplicación:
+1. Arranca la aplicación:
 
    ```bash
    ./mvnw spring-boot:run
@@ -34,11 +28,11 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
 
 ## Qué probar
 
-- Crea una cuenta en `/register` y entra con ella.
-- Consulta la tabla de usuarios: la contraseña está guardada como hash de BCrypt.
+- Entra con `bob` / `bobspassword`.
+- Prueba una contraseña equivocada: el directorio la rechaza.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
 
 ## Para comentar en clase
 
-- El rol lo asigna el servidor. Nunca se toma del formulario, porque cualquiera podría registrarse como administrador.
+- Este paso y el 10.1 no usan la base de datos de los pasos anteriores. El paso 11 la retoma donde se quedó el 8.
