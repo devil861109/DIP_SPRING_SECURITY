@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Perfil</title>
+</head>
+<body>
+<h1>Hola, <span th:text="${login}">usuario</span></h1>
+<p>Entraste con tu cuenta de GitHub.</p>
+<p><a th:href="@{/}">Volver al inicio</a></p>
+</body>
+</html>
