@@ -19,13 +19,28 @@ class AccesoTest {
     private MockMvc mvc;
 
     @Test
-    void bindCorrectoConRoles() throws Exception {
-        mvc.perform(formLogin().user("bob").password("bobspassword")).andExpect(authenticated().withRoles("DEVELOPERS"));
+    void textoPlano() throws Exception {
+        mvc.perform(formLogin().user("arivero").password("password")).andExpect(authenticated().withRoles("ADMINISTRADORES", "PROFESORES"));
+    }
+
+    @Test
+    void sha256() throws Exception {
+        mvc.perform(formLogin().user("jlopez").password("Alumno123")).andExpect(authenticated().withRoles("ALUMNOS"));
+    }
+
+    @Test
+    void bcrypt() throws Exception {
+        mvc.perform(formLogin().user("pramirez").password("Alumno123")).andExpect(authenticated().withRoles("ALUMNOS"));
     }
 
     @Test
     void contrasenaIncorrecta() throws Exception {
-        mvc.perform(formLogin().user("bob").password("mala")).andExpect(unauthenticated());
+        mvc.perform(formLogin().user("mgarcia").password("mala")).andExpect(unauthenticated());
+    }
+
+    @Test
+    void alumnoNoEntraAAdmin() throws Exception {
+        mvc.perform(get("/admin").with(user("mgarcia").roles("ALUMNOS"))).andExpect(status().isForbidden());
     }
 
 }

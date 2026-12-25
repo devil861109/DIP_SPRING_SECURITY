@@ -1,20 +1,20 @@
-# Paso 10. LDAP con UnboundID
+# Paso 10.1. Un directorio propio
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-El login usa un directorio LDAP que arranca dentro de la aplicación. No hay que instalar un servidor.
+El mismo LDAP embebido con una estructura de escuela: administradores, profesores y alumnos.
 
-Rama de este paso: `v2/10-spring-security-ldap-unboundid`
+Rama de este paso: `v2/10-1-spring-security-ldap-unboundid-unam`
 
-Rama anterior: `v2/8-spring-security-user-registry` · Rama siguiente: `v2/10-1-spring-security-ldap-unboundid-unam`
+Rama anterior: `v2/10-spring-security-ldap-unboundid` · Rama siguiente: `v2/11-spring-security-jwt-thymeleaf`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2.
 
 ## Qué se agrega en este paso
 
-- `pom.xml`: `spring-boot-starter-ldap` y `unboundid-ldapsdk`.
-- `ldap-data.ldif`: personas y grupos.
-- `SecurityConfiguration`: autenticación por *bind* y roles a partir de los grupos.
+- `unam.ldif`: el directorio.
+- `SecurityConfiguration`: comparación de contraseñas y rutas por grupo.
+- `LdapSha256PasswordEncoder`: lee las contraseñas `{SHA256}`.
 
 ## Cómo ejecutarlo
 
@@ -28,11 +28,12 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
 
 ## Qué probar
 
-- Entra con `bob` / `bobspassword`.
-- Prueba una contraseña equivocada: el directorio la rechaza.
+- `arivero` / `password`: revisa qué rutas abre según sus grupos en `unam.ldif`.
+- `jlopez` / `Alumno123` tiene la contraseña en `{SHA256}` y `pramirez` / `Alumno123` en `{CRYPT}`.
+- `mgarcia` / `Alumno123` no puede abrir `/admin`.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
 
 ## Para comentar en clase
 
-- Este paso y el 10.1 no usan la base de datos de los pasos anteriores. El paso 11 la retoma donde se quedó el 8.
+- Hay contraseñas en texto plano y en SHA-256 para comparar formatos. En un directorio real se usa un algoritmo lento, como BCrypt.

@@ -11,7 +11,7 @@
 	<groupId>edu.unam</groupId>
 	<artifactId>DIP_SPRING_SECURITY</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>10-spring-security-ldap-unboundid</name>
+	<name>10-1-spring-security-ldap-unboundid-unam</name>
 	<description>UNAM - Spring Security</description>
 	<properties>
 		<java.version>17</java.version>
