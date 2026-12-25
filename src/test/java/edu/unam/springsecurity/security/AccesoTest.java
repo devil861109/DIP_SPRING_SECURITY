@@ -22,6 +22,7 @@ class AccesoTest {
     @Test
     void portadaYRegistroPublicos() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk());
+        mvc.perform(get("/register")).andExpect(status().isOk());
     }
 
     @Test
