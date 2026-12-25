@@ -9,6 +9,7 @@
 <body>
 <h1>Spring Security con OAuth 2.0</h1>
 <p>Esta página es pública.</p>
-<p><a th:href="@{/oauth2/authorization/github}">Entrar con GitHub</a></p>
+<p sec:authorize="isAnonymous()"><a th:href="@{/oauth2/authorization/github}">Entrar con GitHub</a></p>
+<p sec:authorize="isAuthenticated()"><a th:href="@{/perfil}">Ir a mi perfil</a></p>
 </body>
 </html>

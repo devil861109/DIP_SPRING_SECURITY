@@ -1,20 +1,20 @@
-# Paso 13. Entrar con GitHub
+# Paso 13.1. Perfil, roles y salida
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-La aplicación deja de pedir contraseñas: GitHub identifica a la persona. Es el flujo mínimo.
+GitHub dice quién es la persona. Qué puede hacer lo decide tu aplicación.
 
-Rama de este paso: `v2/13-spring-security-oauth2-github`
+Rama de este paso: `v2/13-1-spring-security-oauth2-github-roles`
 
-Rama anterior: `v2/12-spring-security-jwt-rest` · Rama siguiente: `v2/13-1-spring-security-oauth2-github-roles`
+Rama anterior: `v2/13-spring-security-oauth2-github` · Rama siguiente: `v2/14-spring-security-oauth2-keycloak`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2.
 
 ## Qué se agrega en este paso
 
-- `pom.xml`: `spring-boot-starter-security-oauth2-client`.
-- `application.properties`: el registro del cliente, con los valores en variables de entorno.
-- `SecurityConfiguration`: `oauth2Login`.
+- `config/RolesDeGitHub`: da ROLE_USER a todos y ROLE_ADMIN a los de la lista `app.admins`.
+- `SecurityConfiguration`: `/admin` por rol, página de inicio y salida.
+- `templates/`: perfil con foto, administración y botón de salir.
 
 ## Cómo ejecutarlo
 
@@ -35,12 +35,8 @@ La aplicación queda en `http://localhost:8080`. En Windows usa `mvnw.cmd` y def
 
 ## Qué probar
 
-- Abre `http://localhost:8080` y pulsa «Entrar con GitHub».
-- En la pestaña Red del navegador busca las tres URL del flujo y los parámetros `state` y `code_challenge`.
+- Entra y abre `/admin`: responde 403.
+- Arranca con `APP_ADMINS=tu-login` y vuelve a entrar: ya abre.
+- Sal y vuelve a entrar: GitHub no pide la contraseña, porque su sesión sigue abierta.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
-
-## Para comentar en clase
-
-- El *client secret* nunca va en el repositorio. Si se publica, hay que revocarlo en GitHub: borrarlo del archivo no basta.
-- PKCE aparece sin configurarlo: Spring Security 7 lo activa también para clientes con secreto.

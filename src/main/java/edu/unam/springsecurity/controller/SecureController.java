@@ -16,6 +16,13 @@ public class SecureController {
     @GetMapping("/perfil")
     public String perfil(@AuthenticationPrincipal OAuth2User usuario, Model model) {
         model.addAttribute("login", usuario.getAttribute("login"));
+        model.addAttribute("nombre", usuario.getAttribute("name"));
+        model.addAttribute("foto", usuario.getAttribute("avatar_url"));
         return "perfil";
+    }
+
+    @GetMapping("/admin")
+    public String admin() {
+        return "admin";
     }
 }

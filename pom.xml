@@ -11,7 +11,7 @@
 	<groupId>edu.unam</groupId>
 	<artifactId>DIP_SPRING_SECURITY</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>13-spring-security-oauth2-github</name>
+	<name>13-1-spring-security-oauth2-github-roles</name>
 	<description>UNAM - Spring Security</description>
 	<properties>
 		<java.version>17</java.version>
