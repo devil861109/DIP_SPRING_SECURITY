@@ -48,6 +48,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests((authorize) -> authorize
                         .requestMatchers("/", "/index", "/login", "/token", "/register", "/process_register", "/error",
                                 "/css/**", "/favicon.ico", "/build/**", "/images/**", "/vendors/**").permitAll()
+                        .requestMatchers("/refresh").permitAll()
                         .requestMatchers("/user").hasAnyAuthority("USER")
                         .requestMatchers("/admin").hasAnyAuthority("ADMIN")
                         .requestMatchers("/api/**").permitAll()

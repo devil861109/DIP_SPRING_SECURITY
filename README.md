@@ -1,21 +1,20 @@
-# Paso 11. JWT en una cookie
+# Paso 11.1. Renovar el token
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-La sesión del servidor se cambia por un token firmado que viaja en una cookie.
+Un segundo token, de vida más larga, permite seguir trabajando sin volver a escribir la contraseña.
 
-Rama de este paso: `v2/11-spring-security-jwt-thymeleaf`
+Rama de este paso: `v2/11-1-spring-security-jwt-thymeleaf-refresh`
 
-Rama anterior: `v2/10-1-spring-security-ldap-unboundid-unam` · Rama siguiente: `v2/11-1-spring-security-jwt-thymeleaf-refresh`
+Rama anterior: `v2/11-spring-security-jwt-thymeleaf` · Rama siguiente: `v2/11-2-spring-security-api-development`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior.
 
 ## Qué se agrega en este paso
 
-- `security/jwt/JWTTokenProvider`: crea y valida el token.
-- `security/jwt/JWTAuthenticationFilter`: lee la cookie en cada petición.
-- `security/logout/CustomLogoutSuccessHandler`: borra la cookie.
-- `FLUJO.md`: el recorrido completo.
+- `JWTTokenProvider`: claim `typ` para distinguir `access` de `refresh`.
+- `HomeController`: `POST /refresh`.
+- `REFRESH_TOKEN_JWT.md`: el flujo.
 
 ## Cómo ejecutarlo
 
@@ -35,14 +34,11 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
 
 ## Qué probar
 
-- Entra con `user@unam.mx` / `user` y busca la cookie `token` en las herramientas del navegador.
-- Copia el token en un decodificador: se lee sin la llave. Por eso no lleva datos sensibles.
-- Pulsa salir: la cookie desaparece y `/user` pide login.
+- Entra y revisa que haya dos cookies: `token` y `refresh_token`.
+- Arranca con `SPRING_JWT_EXP_SECONDS=30` para ver caducar el token de acceso.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
 
 ## Para comentar en clase
 
-- El navegador manda la cookie solo, así que CSRF se queda activo.
-- El token dura 15 minutos (`jwt.expirationInSeconds`).
-- La llave que trae `application.yml` es pública y solo sirve para la clase. Cámbiala con `SPRING_JWT_SECRET`.
+- Los tokens de renovación no se guardan en la base. Uno robado sirve hasta que caduque; para revocarlo habría que registrarlo.

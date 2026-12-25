@@ -20,7 +20,7 @@ public class CustomLogoutSuccessHandler implements LogoutSuccessHandler {
         log.info("Logout Handler");
         if (request.getCookies() != null) {
             for (Cookie cookie : request.getCookies()) {
-                if ("token".equals(cookie.getName())) {
+                if ("token".equals(cookie.getName()) || "refresh_token".equals(cookie.getName())) {
                     cookie.setValue("");
                     cookie.setPath("/");
                     cookie.setMaxAge(0);

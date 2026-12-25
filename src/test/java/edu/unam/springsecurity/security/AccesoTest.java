@@ -68,6 +68,14 @@ class AccesoTest {
     }
 
     @Test
+    void elRefreshNoSirveComoAcceso() throws Exception {
+        String refresh = tokenProvider.generateRefreshToken(usuario());
+        assertThat(tokenProvider.validateRefreshToken(refresh)).isTrue();
+        assertThat(tokenProvider.validateJwtToken(refresh)).isFalse();
+        assertThat(tokenProvider.getRefreshExpiryDuration()).isGreaterThan(tokenProvider.getExpiryDuration());
+    }
+
+    @Test
     void portadaYRegistroPublicos() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk());
         mvc.perform(get("/register")).andExpect(status().isOk());

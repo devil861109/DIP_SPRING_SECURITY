@@ -16,8 +16,13 @@ import java.util.Date;
 public class JWTTokenProvider {
     private static final String ISSUER = "UNAM";
     private static final String AUDIENCE = "JAVA";
+    private static final String TOKEN_TYPE_CLAIM = "typ";
+    private static final String TOKEN_TYPE_ACCESS = "access";
+    private static final String TOKEN_TYPE_REFRESH = "refresh";
+
     private String secret;
     private int jwtExpirationInSeconds;
+    private int refreshExpirationInSeconds;
     private SecretKey key;
 
     @Value("${jwt.secret}")
@@ -28,6 +33,11 @@ public class JWTTokenProvider {
     @Value("${jwt.expirationInSeconds}")
     public void setJwtExpirationInSeconds(int jwtExpirationInSeconds) {
         this.jwtExpirationInSeconds = jwtExpirationInSeconds;
+    }
+
+    @Value("${jwt.refreshExpirationInSeconds}")
+    public void setRefreshExpirationInSeconds(int refreshExpirationInSeconds) {
+        this.refreshExpirationInSeconds = refreshExpirationInSeconds;
     }
 
     public String generateJwtToken(UserDetailsImpl user) {
@@ -42,6 +52,24 @@ public class JWTTokenProvider {
                 .claim("auth", user.getAuthorities())
                 .claim("issid", user.getId())
                 .claim("issname", user.getName())
+                .claim(TOKEN_TYPE_CLAIM, TOKEN_TYPE_ACCESS)
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(key)
+                .compact();
+    }
+
+    public String generateRefreshToken(UserDetailsImpl user) {
+        key = Keys.hmacShaKeyFor(secret.getBytes());
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + refreshExpirationInSeconds * 1000L);
+
+        return Jwts.builder()
+                .subject(user.getUsername())
+                .issuer(ISSUER)
+                .audience().add(AUDIENCE).and()
+                .claim("issid", user.getId())
+                .claim(TOKEN_TYPE_CLAIM, TOKEN_TYPE_REFRESH)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(key)
@@ -135,12 +163,18 @@ public class JWTTokenProvider {
     public boolean validateJwtToken(String authToken) {
         try {
             key = Keys.hmacShaKeyFor(secret.getBytes());
-            Jwts.parser()
+            Claims claims = Jwts.parser()
                     .verifyWith(key)
                     .requireIssuer(ISSUER)
                     .requireAudience(AUDIENCE)
                     .build()
-                    .parseSignedClaims(authToken);
+                    .parseSignedClaims(authToken)
+                    .getPayload();
+            String tokenType = claims.get(TOKEN_TYPE_CLAIM, String.class);
+            if (!TOKEN_TYPE_ACCESS.equals(tokenType)) {
+                log.error("Invalid JWT token type -> Message: {}", tokenType);
+                return false;
+            }
             return true;
         } catch (MalformedJwtException exception) {
             log.error("Invalid JWT token -> Message: {}", exception.getMessage());
@@ -156,7 +190,41 @@ public class JWTTokenProvider {
         return false;
     }
 
+    public boolean validateRefreshToken(String refreshToken) {
+        try {
+            key = Keys.hmacShaKeyFor(secret.getBytes());
+            Claims claims = Jwts.parser()
+                    .verifyWith(key)
+                    .requireIssuer(ISSUER)
+                    .requireAudience(AUDIENCE)
+                    .build()
+                    .parseSignedClaims(refreshToken)
+                    .getPayload();
+            String tokenType = claims.get(TOKEN_TYPE_CLAIM, String.class);
+            if (!TOKEN_TYPE_REFRESH.equals(tokenType)) {
+                log.error("Invalid refresh token type -> Message: {}", tokenType);
+                return false;
+            }
+            return true;
+        } catch (MalformedJwtException exception) {
+            log.error("Invalid refresh token -> Message: {}", exception.getMessage());
+        } catch (ExpiredJwtException exception) {
+            log.error("Expired refresh token -> Message: {}", exception.getMessage());
+        } catch (SignatureException | ClaimJwtException exception) {
+            log.error("Rejected JWT token -> Message: {}", exception.getMessage());
+        } catch (UnsupportedJwtException exception) {
+            log.error("Unsupported refresh token -> Message: {}", exception.getMessage());
+        } catch (IllegalArgumentException exception) {
+            log.error("Refresh token claims string is empty -> Message: {}", exception.getMessage());
+        }
+        return false;
+    }
+
     public long getExpiryDuration() {
         return jwtExpirationInSeconds * 1000L;
+    }
+
+    public long getRefreshExpiryDuration() {
+        return refreshExpirationInSeconds * 1000L;
     }
 }
