@@ -48,8 +48,19 @@ public class SecurityConfiguration {
                         })*/
                         .permitAll())
                 .logout(logout -> logout
+                        .logoutUrl("/doLogout")
                         .logoutSuccessUrl("/")
-                        .invalidateHttpSession(true)); //new
+                        /*.logoutSuccessHandler(new LogoutSuccessHandler() {
+                            @Override
+                            public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication)
+                                    throws IOException, ServletException {
+                                System.out.println("This user logged out: " + authentication.getName());
+                                response.sendRedirect("/");
+                            }
+                        })*/
+                        .invalidateHttpSession(true))
+        //.csrf(csrf -> csrf.disable())
+        ;
         return http.build();
     }
 
