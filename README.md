@@ -1,21 +1,21 @@
-# Paso 14. Entrar con Keycloak
+# Paso 14.1. Una API protegida por Keycloak
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-El mismo código del paso 13.1 con un proveedor de identidad propio. Ahora es OpenID Connect y los roles vienen del proveedor.
+La aplicación cambia de papel: ya no inicia sesión a nadie. Recibe un token, lo valida y decide.
 
-Rama de este paso: `v2/14-spring-security-oauth2-keycloak`
+Rama de este paso: `v2/14-1-spring-security-oauth2-keycloak-api`
 
-Rama anterior: `v2/13-1-spring-security-oauth2-github-roles` · Rama siguiente: `v2/14-1-spring-security-oauth2-keycloak-api`
+Rama anterior: `v2/14-spring-security-oauth2-keycloak`
 
-**Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2 y Docker.
+**Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior y Docker.
 
 ## Qué se agrega en este paso
 
-- `docker-compose.yml` y `keycloak/import/`: Keycloak con el realm, los clientes, los roles y dos usuarios ya creados.
-- `application.yml`: basta `issuer-uri`; Spring descubre el resto.
-- `config/RolesDeKeycloak`: lee `realm_access.roles` del ID token.
-- `SecurityConfiguration`: la salida también cierra la sesión en Keycloak.
+- `pom.xml`: `spring-boot-starter-security-oauth2-resource-server` en lugar del cliente.
+- `application.yml`: `issuer-uri` y `audiences`.
+- `security/KeyCloakRoleConverter`: roles del access token.
+- `SecurityConfiguration`: consultar pide USER o ADMIN; dar de alta pide ADMIN.
 
 ## Cómo ejecutarlo
 
@@ -31,7 +31,13 @@ Rama anterior: `v2/13-1-spring-security-oauth2-github-roles` · Rama siguiente: 
    docker compose up -d
    ```
 
-3. Arranca la aplicación con los secretos cargados:
+3. Carga el catálogo de contactos (usa la base `springsecurity` de los pasos anteriores):
+
+   ```bash
+   mariadb -u root -p springsecurity < db/agenda.sql
+   ```
+
+4. Carga los secretos en la terminal y arranca:
 
    ```bash
    set -a; . ./.env; set +a
@@ -42,12 +48,26 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd` y def
 
 ## Qué probar
 
-- Abre `http://localhost:8090`. Entra con `ana` (USER): `/admin` responde 403.
-- Entra con `luis` (USER y ADMIN): `/admin` abre.
-- Sal y vuelve a entrar: esta vez sí pide la contraseña.
+- Pide un token como aplicación, sin usuario:
+
+  ```bash
+  TOKEN=$(curl -s http://localhost:8080/realms/SpringBootAppTest/protocol/openid-connect/token \
+    -d grant_type=client_credentials -d client_id=springbootapilector \
+    -d client_secret=$KEYCLOAK_LECTOR_SECRET | jq -r .access_token)
+  ```
+- Consulta (200) y da de alta (403, porque este cliente solo tiene USER):
+
+  ```bash
+  curl -i http://localhost:8090/v1/contact-type/get-contact-types -H "Authorization: Bearer $TOKEN"
+  curl -i -X POST http://localhost:8090/v1/contact-type -H "Authorization: Bearer $TOKEN" \
+    -H 'Content-Type: application/json' -d '{"name":"Deportivo"}'
+  ```
+- Repite con el cliente `springbootapitest` y `$KEYCLOAK_CLIENT_SECRET`, que tiene ADMIN: el alta responde 201.
+- Sin token, o con uno alterado o caducado, la respuesta es 401.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
 
 ## Para comentar en clase
 
-- El realm solo se importa la primera vez. Si cambias el JSON, borra el contenedor con `docker compose down` y vuelve a levantarlo.
+- No se usa el *password grant*: la RFC 9700 lo prohíbe.
+- `audiences` rechaza los tokens del mismo realm que se emitieron para otra aplicación.

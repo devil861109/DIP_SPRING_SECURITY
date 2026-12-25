@@ -2,15 +2,19 @@ server:
   port: ${SERVER_PORT:8090} # Keycloak ocupa el 8080
 
 spring:
+  application:
+    name: ${SPRING_APP_NAME:DIP_SPRING_SECURITY}
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mariadb://localhost:3306/springsecurity}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWD:d1p10m4d0j4v4}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${SPRING_DDL_AUTO:none}
   security:
     oauth2:
-      client:
-        provider:
-          keycloak:
-            issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/SpringBootAppTest}
-            user-name-attribute: preferred_username
-        registration:
-          keycloak:
-            client-id: springbootapitest
-            client-secret: ${KEYCLOAK_CLIENT_SECRET}
-            scope: openid,profile,email
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/SpringBootAppTest}
+          audiences: springbootapitest
