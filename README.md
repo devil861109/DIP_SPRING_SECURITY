@@ -1,18 +1,20 @@
-# Paso 1. La primera configuración propia
+# Paso 2. Páginas con Thymeleaf
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-Se reemplaza la configuración automática por un `SecurityFilterChain` y un usuario en memoria.
+La aplicación ya tiene pantallas: inicio, usuario y administrador. Todavía son públicas.
 
-Rama de este paso: `v2/1-spring-security-disable-authentication-complete`
+Rama de este paso: `v2/2-spring-security-thymeleaf-integration`
 
-Rama anterior: `v2/0-spring-security-hello-world` · Rama siguiente: `v2/2-spring-security-thymeleaf-integration`
+Rama anterior: `v2/1-spring-security-disable-authentication-complete` · Rama siguiente: `v2/3-spring-security-thymeleaf-integration2`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2.
 
 ## Qué se agrega en este paso
 
-- `security/SecurityConfiguration`: cadena de filtros, login de formulario, HTTP Basic y un `UserDetailsService` en memoria.
+- `controller/HomeController` y los servicios que dan el texto de cada página.
+- `templates/`: páginas y fragmentos compartidos.
+- `SecurityConfiguration`: lista de rutas públicas.
 
 ## Cómo ejecutarlo
 
@@ -26,11 +28,11 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
 
 ## Qué probar
 
-- Entra con `pepe` / `sanchez`.
-- Prueba HTTP Basic: `curl -u pepe:sanchez http://localhost:8090/auth/welcome`.
+- Abre `/`, `/user` y `/admin` sin iniciar sesión: las tres responden.
+- Abre una ruta que no esté en la lista, por ejemplo `/otra`: ya no pasa.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
 
 ## Para comentar en clase
 
-- `User.withDefaultPasswordEncoder()` está marcado como obsoleto porque solo sirve para ejemplos. En el paso 7 se usa BCrypt.
+- Las rutas públicas se escriben una por una. Un `"/**"` en `permitAll()` abriría toda la aplicación y anularía las reglas que siguen.

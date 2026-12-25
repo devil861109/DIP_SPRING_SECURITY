@@ -19,13 +19,14 @@ class AccesoTest {
     private MockMvc mvc;
 
     @Test
-    void sinLoginNoEntra() throws Exception {
-        mvc.perform(get("/auth/welcome")).andExpect(status().isUnauthorized());
+    void vistasPublicas() throws Exception {
+        mvc.perform(get("/")).andExpect(status().isOk());
+        mvc.perform(get("/user")).andExpect(status().isOk());
     }
 
     @Test
-    void conUsuarioPropioEntra() throws Exception {
-        mvc.perform(formLogin().user("pepe").password("sanchez")).andExpect(authenticated());
+    void rutaNuevaCerrada() throws Exception {
+        mvc.perform(get("/reportes")).andExpect(status().isForbidden());
     }
 
 }
