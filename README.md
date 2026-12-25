@@ -35,7 +35,7 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
 ## Qué probar
 
 - Entra y revisa que haya dos cookies: `token` y `refresh_token`.
-- Arranca con `SPRING_JWT_EXP_SECONDS=30` para ver caducar el token de acceso.
+- Arranca con `SPRING_JWT_EXP_SECONDS=30` para ver caducar el token de acceso. Pulsa «Renew session» en el menú: vuelves a entrar sin escribir la contraseña.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
 

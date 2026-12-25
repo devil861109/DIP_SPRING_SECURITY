@@ -48,6 +48,11 @@
 						<form class="link" th:action="@{/doLogout}" method="post">
 							<input class="link" type="submit" value="Logout"/>
 						</form></li>
+					<!-- Sin condicion: cuando el token de acceso caduca, la pagina ya se ve como anonima -->
+					<li class="nav-item">
+						<form class="link" th:action="@{/refresh}" method="post">
+							<input class="link" type="submit" value="Renew session"/>
+						</form></li>
 				</ul>
 			</li>
 		</ul>
