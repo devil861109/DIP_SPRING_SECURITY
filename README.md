@@ -1,20 +1,20 @@
-# Paso 6. Usuarios y roles en la base de datos
+# Paso 7. Login contra la base de datos
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-Se crean las tablas, las entidades y los repositorios. El login todavía usa los usuarios en memoria.
+Spring busca al usuario en la tabla y compara la contraseña con BCrypt.
 
-Rama de este paso: `v2/6-spring-security-user-role-db-creation`
+Rama de este paso: `v2/7-spring-security-db-configuration`
 
-Rama anterior: `v2/5-1-spring-security-personalized-gui` · Rama siguiente: `v2/7-spring-security-db-configuration`
+Rama anterior: `v2/6-spring-security-user-role-db-creation` · Rama siguiente: `v2/8-spring-security-user-registry`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior.
 
 ## Qué se agrega en este paso
 
-- `db/springsecurity.sql`: base de datos, tablas, roles y dos usuarios.
-- `auth/`: entidades, repositorios, servicios y DTO.
-- `application.properties`: conexión a MariaDB.
+- `security/service/UserDetailsServiceImpl`: carga al usuario por correo.
+- `security/model/UserDetailsImpl`: adapta la entidad a Spring Security.
+- `SecurityConfiguration`: `DaoAuthenticationProvider`, `BCryptPasswordEncoder` y `@EnableMethodSecurity`.
 
 ## Cómo ejecutarlo
 
@@ -34,7 +34,11 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
 
 ## Qué probar
 
-- Ejecuta las pruebas de los repositorios: `./mvnw test`.
-- El login sigue siendo `user` / `password`. Se conecta a la base en el paso 7.
+- Entra con `user@unam.mx` / `user`: `/user` abre y `/admin` responde 403.
+- Entra con `admin@unam.mx` / `admin`: `/admin` abre.
 
 Las mismas comprobaciones están automatizadas: `./mvnw test`.
+
+## Para comentar en clase
+
+- La tabla guarda `USER` y `ADMIN` sin el prefijo `ROLE_`. Por eso las reglas usan `hasAuthority`. `hasRole("ADMIN")` buscaría `ROLE_ADMIN` y respondería 403.

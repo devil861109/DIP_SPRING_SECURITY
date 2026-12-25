@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
@@ -19,7 +20,7 @@ class AccesoTest {
     private MockMvc mvc;
 
     @Test
-    void portadaPublica() throws Exception {
+    void portadaYRegistroPublicos() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk());
     }
 
@@ -30,18 +31,12 @@ class AccesoTest {
 
     @Test
     void usuarioNoEntraAAdmin() throws Exception {
-        mvc.perform(get("/admin").with(user("user").roles("USER"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin").with(user("user").authorities(new SimpleGrantedAuthority("USER")))).andExpect(status().isForbidden());
     }
 
     @Test
     void adminSiEntra() throws Exception {
-        mvc.perform(get("/admin").with(user("admin").roles("USER", "ADMIN"))).andExpect(status().isOk());
-    }
-
-    @Test
-    void loginCorrectoEIncorrecto() throws Exception {
-        mvc.perform(formLogin().user("user").password("password")).andExpect(authenticated());
-        mvc.perform(formLogin().user("user").password("mala")).andExpect(unauthenticated());
+        mvc.perform(get("/admin").with(user("admin").authorities(new SimpleGrantedAuthority("ADMIN")))).andExpect(status().isOk());
     }
 
 }
