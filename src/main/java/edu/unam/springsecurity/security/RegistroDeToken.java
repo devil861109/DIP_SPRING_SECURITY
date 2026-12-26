@@ -13,7 +13,7 @@ public class RegistroDeToken {
     @EventListener
     public void llego(AuthenticationSuccessEvent evento) {
         if (evento.getAuthentication().getPrincipal() instanceof Jwt jwt) {
-            log.info("Token recibido: {}", jwt.getTokenValue());
+            log.info("Token recibido, usuario={}", jwt.getSubject());
         }
     }
 }

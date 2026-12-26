@@ -1,5 +1,7 @@
 # Ejercicio. Revisa un resource server
 
+> Esta rama es la solución. Intenta primero el ejercicio en la rama sin `-solucion`.
+
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
 Alguien cambió la configuración del paso 14.1. Quedaron tres problemas y una trampa: algo que parece error y está bien.

@@ -16,4 +16,6 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: ${KEYCLOAK_JWKS_URI:http://localhost:8080/realms/SpringBootAppTest/protocol/openid-connect/certs}
+          # Revisa la firma y también quién lo emitió. En producción va por https.
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/SpringBootAppTest}
+          audiences: springbootapitest
