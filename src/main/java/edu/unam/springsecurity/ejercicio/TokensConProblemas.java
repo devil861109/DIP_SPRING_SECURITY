@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 
-/** EJERCICIO: encuentra y corrige los cuatro problemas. La aplicación no usa esta clase. */
+/** Los cuatro problemas, corregidos. La aplicación no usa esta clase. */
 public class TokensConProblemas {
     public static final String EMISOR = "UNAM";
     public static final String AUDIENCIA = "JAVA";
@@ -19,24 +19,30 @@ public class TokensConProblemas {
 
     /** @param secretoConfigurado el valor de jwt.secret, que llega de una variable de entorno */
     public TokensConProblemas(String secretoConfigurado) {
-        this.llave = Keys.hmacShaKeyFor("miClaveSecreta2024".getBytes(StandardCharsets.UTF_8));
+        this.llave = Keys.hmacShaKeyFor(secretoConfigurado.getBytes(StandardCharsets.UTF_8));
     }
 
+    /** El correo y el teléfono no van en el token: cualquiera que lo tenga los puede leer. */
     public String crear(String usuario, String correo, String telefono) {
         Instant ahora = Instant.now();
         return Jwts.builder()
                 .subject(usuario)
                 .issuer(EMISOR)
                 .audience().add(AUDIENCIA).and()
-                .claim("email", correo).claim("telefono", telefono)
                 .issuedAt(Date.from(ahora))
-                .expiration(Date.from(ahora.plus(30, ChronoUnit.DAYS)))
+                .expiration(Date.from(ahora.plus(15, ChronoUnit.MINUTES)))
                 .signWith(llave)
                 .compact();
     }
 
     /** Lanza JwtException si el token no sirve. */
     public Claims validar(String token) {
-        return Jwts.parser().verifyWith(llave).build().parseSignedClaims(token).getPayload();
+        return Jwts.parser()
+                .verifyWith(llave)
+                .requireIssuer(EMISOR)
+                .requireAudience(AUDIENCIA)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }

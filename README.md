@@ -1,5 +1,7 @@
 # Ejercicio. Revisa un token
 
+> Esta rama es la solución. Intenta primero el ejercicio en la rama sin `-solucion`.
+
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
 Recibes una clase que crea y valida tokens. Tiene cuatro problemas.
