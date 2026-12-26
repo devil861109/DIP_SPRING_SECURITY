@@ -80,7 +80,7 @@
                             </div>
                             <div class="x_content">
                                 <div class="clearfix" style="margin-bottom: 12px;">
-                                    <a href="/pets/crear" class="btn btn-primary">
+                                    <a sec:authorize="hasAuthority('ADMIN')" href="/pets/crear" class="btn btn-primary">
                                         <i class="fa fa-plus"></i> Crear nueva mascota
                                     </a>
                                 </div>
@@ -107,7 +107,7 @@
                                                 </div>
                                             </div>
                                             <div class="col-md-4 col-sm-3 text-right">
-                                                <a class="btn btn-sm btn-info" th:href="@{'/pets/editar/' + ${p.id}}">
+                                                <a sec:authorize="hasAuthority('ADMIN')" class="btn btn-sm btn-info" th:href="@{'/pets/editar/' + ${p.id}}">
                                                     <i class="fa fa-pencil"></i> Editar
                                                 </a>
                                                 <form sec:authorize="hasAuthority('ADMIN')" th:action="@{/pets/eliminar/{id}(id=${p.id})}"

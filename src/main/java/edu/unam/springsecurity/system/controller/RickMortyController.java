@@ -17,13 +17,17 @@ public class RickMortyController {
     @GetMapping("/rickmorty")
     public String mostrarPersonaje(
             @RequestParam(required = false) String personaje,
+            @RequestParam(defaultValue = "1") int page,
             Model model) {
 
         if (personaje != null && !personaje.isBlank()) {
             try {
-                service.getCharacter(personaje).ifPresentOrElse(
-                        data -> model.addAttribute("personaje", data),
-                        () -> model.addAttribute("error", "Personaje no encontrado"));
+                var pagina = service.buscar(personaje, page);
+                model.addAttribute("personajes", pagina.results());
+                model.addAttribute("info", pagina.info());
+                model.addAttribute("busqueda", personaje);
+                model.addAttribute("page", page);
+                if (pagina.results().isEmpty()) model.addAttribute("error", "Personaje no encontrado");
             } catch (RestClientException e) {
                 model.addAttribute("error", "La API no responde. Intenta más tarde.");
             }

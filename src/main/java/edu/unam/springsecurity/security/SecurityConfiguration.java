@@ -54,8 +54,9 @@ public class SecurityConfiguration {
                         .requestMatchers("/admin").hasAnyAuthority("ADMIN")
                         .requestMatchers("/pokemon").hasAnyAuthority("ADMIN","USER")
                         .requestMatchers("/rickmorty").hasAnyAuthority("ADMIN","USER")
-                        // La regla mas especifica va primero: eliminar es solo de ADMIN
-                        .requestMatchers(HttpMethod.POST, "/pets/eliminar/*").hasAuthority("ADMIN")
+                        // La regla mas especifica va primero: crear, editar y eliminar son solo de ADMIN
+                        .requestMatchers(HttpMethod.POST, "/pets/**").hasAuthority("ADMIN")
+                        .requestMatchers("/pets/crear", "/pets/editar/*").hasAuthority("ADMIN")
                         .requestMatchers("/pets/**").hasAnyAuthority("ADMIN","USER")
                         .requestMatchers("/api/**").permitAll()
                         .anyRequest().authenticated()

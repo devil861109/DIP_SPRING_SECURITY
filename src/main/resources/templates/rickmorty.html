@@ -64,7 +64,14 @@
                     </div>
                 </div>
 
-                <div class="row" th:if="${personaje}">
+                <div th:if="${info}" style="margin-bottom: 15px;">
+                    <a th:if="${info.prev}" class="btn btn-secondary"
+                       th:href="@{/rickmorty(personaje=${busqueda},page=${page - 1})}">Anterior</a>
+                    <a th:if="${info.next}" class="btn btn-secondary"
+                       th:href="@{/rickmorty(personaje=${busqueda},page=${page + 1})}">Siguiente</a>
+                </div>
+
+                <div class="row" th:each="personaje : ${personajes}">
                     <div class="col-md-12 col-sm-12">
                         <div class="x_panel">
                             <div class="x_title">

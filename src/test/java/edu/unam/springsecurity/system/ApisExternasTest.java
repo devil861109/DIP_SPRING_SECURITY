@@ -183,9 +183,9 @@ class ApisExternasTest {
 
     @Test
     void editarConservaLaCategoria() throws Exception {
-        mvc.perform(get("/pets/editar/7").with(con("USER"))).andExpect(status().isOk());
+        mvc.perform(get("/pets/editar/7").with(con("ADMIN"))).andExpect(status().isOk());
         mvc.perform(post("/pets/actualizar").param("id", "7").param("name", "Solovino").param("status", "sold")
-                .with(con("USER")).with(csrf())).andExpect(redirectedUrl("/pets"));
+                .with(con("ADMIN")).with(csrf())).andExpect(redirectedUrl("/pets"));
         assertThat(peticiones.get(peticiones.size() - 1)).startsWith("PUT /pet").contains("Solovino", "Perros");
     }
 

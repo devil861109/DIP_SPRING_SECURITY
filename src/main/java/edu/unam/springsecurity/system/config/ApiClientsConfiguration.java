@@ -1,6 +1,7 @@
 package edu.unam.springsecurity.system.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
@@ -10,6 +11,7 @@ import org.springframework.web.client.RestClient;
  * y los tiempos de espera en spring.http.clients.*: Spring Boot los aplica al builder.
  */
 @Configuration
+@EnableCaching
 public class ApiClientsConfiguration {
 
     @Bean

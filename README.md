@@ -1,5 +1,7 @@
 # Ejercicio. Mejora el consumo de APIs
 
+> Esta rama es la solución. Intenta primero el ejercicio en la rama sin `-solucion`.
+
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
 Hay cuatro ejercicios. Elige dos.
