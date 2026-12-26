@@ -1,38 +1,45 @@
-# Paso 3. Rutas por rol
+# Ejercicio. Una página solo para gerentes
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-Cada página pide un rol, y el menú muestra solo lo que el usuario puede abrir.
+Agregas una página, un usuario y una regla nueva al paso 3.
 
-Rama de este paso: `v2/3-spring-security-thymeleaf-integration2`
+Es individual.
 
-Rama anterior: `v2/2-spring-security-thymeleaf-integration` · Rama siguiente: `v2/4-spring-security-personalized-login`
+Rama de este ejercicio: `v2/3-ejercicio-reportes`
+
+Sale de: `v2/3-spring-security-thymeleaf-integration2` · Solución: `v2/3-ejercicio-reportes-solucion`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2.
 
-## Qué se agrega en este paso
+## Qué ya viene en la rama
 
-- `SecurityConfiguration`: `/user` pide USER, `/admin` pide ADMIN; dos usuarios en memoria.
-- `templates/`: atributos `sec:authorize` y `sec:authentication`.
+- El proyecto del paso 3, sin cambios.
+- `EjercicioTest`: cuatro pruebas que dicen si ya quedó.
 
-## Cómo ejecutarlo
+## Cómo abrirlo en IntelliJ
 
-1. Arranca la aplicación:
+1. En el menú **Git**, elige **Fetch**. Después abre la lista de ramas, busca `v2/3-ejercicio-reportes` en **Remote** y elige **Checkout**.
+2. Si IntelliJ avisa que cambió el `pom.xml`, pulsa el icono de recargar Maven.
+3. Abre `EjercicioTest` y pulsa el triángulo verde junto al nombre de la clase.
 
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+En la terminal es `./mvnw test -Dtest=EjercicioTest`. En Windows, `mvnw.cmd`.
 
-La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
+## Qué hacer
 
-## Qué probar
+1. Crea la página `/reportes`.
+2. Agrega el usuario `gerente`, con contraseña `password` y el rol `GERENTE`.
+3. Permite que solo GERENTE y ADMIN la abran.
+4. Muestra el enlace en el menú solo a ellos.
+5. Arranca la aplicación y entra con los tres usuarios. `user` debe recibir 403.
 
-- Sin sesión, `/user` manda al login.
-- Con `user` / `password`, `/user` abre y `/admin` responde 403.
-- Con `admin` / `password` abren las dos.
+## Cuándo terminas
 
-Las mismas comprobaciones están automatizadas: `./mvnw test`.
+Las pruebas de `EjercicioTest` empiezan en rojo. Terminas cuando todas quedan en verde.
 
-## Para comentar en clase
+## Pistas
 
-- Ocultar el enlace en la página no protege la ruta. Quien protege es `SecurityConfiguration`.
+- La página es un `@GetMapping` en `HomeController` y un archivo en `templates`. Copia `admin.html` como punto de partida.
+- La regla va antes de `anyRequest()`.
+- El usuario nuevo también se pasa al `InMemoryUserDetailsManager`.
+- En `roles()` se escribe `GERENTE`, sin `ROLE_`.
