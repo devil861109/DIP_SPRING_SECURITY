@@ -1,44 +1,48 @@
-# Paso 7. Login contra la base de datos
+# Ejercicio. Dale permiso a otra página
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-Spring busca al usuario en la tabla y compara la contraseña con BCrypt.
+Una página de otro origen quiere leer tu portada. El navegador la bloquea hasta que tú das permiso.
 
-Rama de este paso: `v2/7-spring-security-db-configuration`
+Es individual.
 
-Rama anterior: `v2/6-spring-security-user-role-db-creation` · Rama siguiente: `v2/8-spring-security-user-registry`
+Rama de este ejercicio: `v2/7-ejercicio-cors`
+
+Sale de: `v2/7-spring-security-db-configuration` · Solución: `v2/7-ejercicio-cors-solucion`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior.
 
-## Qué se agrega en este paso
+## Qué ya viene en la rama
 
-- `security/service/UserDetailsServiceImpl`: carga al usuario por correo.
-- `security/model/UserDetailsImpl`: adapta la entidad a Spring Security.
-- `SecurityConfiguration`: `DaoAuthenticationProvider`, `BCryptPasswordEncoder` y `@EnableMethodSecurity`.
+- `laboratorio/lector.html`: la página que intenta leer.
+- `ServidorDelLaboratorio`: la publica en el puerto 5500. No necesitas instalar nada.
+- `SecurityConfiguration`: un comentario marca dónde va tu bean.
+- `EjercicioTest`: tres pruebas. Dos empiezan en rojo.
 
-## Cómo ejecutarlo
+## Cómo abrirlo en IntelliJ
 
-1. Carga la base de datos (una sola vez para todo el curso). El script crea `springsecurity`, los roles y dos usuarios:
+1. En el menú **Git**, elige **Fetch**. Después abre la lista de ramas, busca `v2/7-ejercicio-cors` en **Remote** y elige **Checkout**.
+2. Si IntelliJ avisa que cambió el `pom.xml`, pulsa el icono de recargar Maven.
+3. Enciende tu MariaDB con la base `springsecurity` del curso. Si tu contraseña es otra, ponla en **Run > Edit Configurations > Environment variables**, como `SPRING_DATASOURCE_PASSWD=tu_clave`.
+4. Abre `EjercicioTest` y pulsa el triángulo verde junto al nombre de la clase.
 
-   ```bash
-   mariadb -u root -p < db/springsecurity.sql
-   ```
+En la terminal es `./mvnw test -Dtest=EjercicioTest`. En Windows, `mvnw.cmd`.
 
-2. Arranca la aplicación:
+## Qué hacer
 
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+1. Arranca la aplicación con el triángulo verde de `SpringSecurityApplication`.
+2. Ejecuta el `main` de `ServidorDelLaboratorio`, sin detener la aplicación. Está en `src/test/java`, en el paquete `laboratorio`.
+3. Abre `http://localhost:5500/lector.html`. Dice *Failed to fetch*. La causa está en la consola del navegador, con F12.
+4. Escribe el bean `corsConfigurationSource` en `SecurityConfiguration`. Permite el origen `http://localhost:5500`, con GET y POST.
+5. Reinicia y recarga. Ahora ves el HTML de tu portada.
+6. Abre `http://127.0.0.1:5500/lector.html`. Falla otra vez. Escribe en una frase por qué.
 
-La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
+## Cuándo terminas
 
-## Qué probar
+Terminas cuando las tres pruebas de `EjercicioTest` quedan en verde.
 
-- Entra con `user@unam.mx` / `user`: `/user` abre y `/admin` responde 403.
-- Entra con `admin@unam.mx` / `admin`: `/admin` abre.
+## Pistas
 
-Las mismas comprobaciones están automatizadas: `./mvnw test`.
-
-## Para comentar en clase
-
-- La tabla guarda `USER` y `ADMIN` sin el prefijo `ROLE_`. Por eso las reglas usan `hasAuthority`. `hasRole("ADMIN")` buscaría `ROLE_ADMIN` y respondería 403.
+- El bean se llama exactamente `corsConfigurationSource`.
+- El origen lleva esquema y puerto, y no termina en diagonal.
+- Si nada cambia, recarga con Ctrl+Shift+R.

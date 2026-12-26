@@ -64,4 +64,7 @@ public class SecurityConfiguration {
         authenticationProvider.setPasswordEncoder(passwordEncoder());
         return authenticationProvider;
     }
+
+    // EJERCICIO: escribe aquí el bean corsConfigurationSource.
+    // Permite leer a http://localhost:5500, con GET y POST. La línea .cors() de arriba lo va a usar.
 }
