@@ -21,6 +21,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/", "/index", "/login", "/error", "/css/**", "/favicon.ico", "/build/**", "/images/**", "/vendors/**").permitAll()
                         .requestMatchers("/user").hasAnyRole("USER")
                         .requestMatchers("/admin").hasAnyRole("ADMIN")
+                        .requestMatchers("/reportes").hasAnyRole("GERENTE", "ADMIN")
                         .anyRequest().authenticated()
                 )
                 //.formLogin(Customizer.withDefaults());
@@ -43,6 +44,7 @@ public class SecurityConfiguration {
     UserDetailsManager inMemoryUserDetailsManager() {
         var user1 = User.withUsername("user").password("{noop}password").roles("USER").build();
         var user2 = User.withUsername("admin").password("{noop}password").roles("USER", "ADMIN").build();
-        return new InMemoryUserDetailsManager(user1, user2);
+        var gerente = User.withUsername("gerente").password("{noop}password").roles("GERENTE").build();
+        return new InMemoryUserDetailsManager(user1, user2, gerente);
     }
 }

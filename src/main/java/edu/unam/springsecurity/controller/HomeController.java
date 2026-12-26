@@ -42,4 +42,10 @@ public class HomeController {
 		model.addAttribute("text", adminService.getText());
 		return "admin";
 	}
+
+	@GetMapping("/reportes")
+	public String reportes(Model model) {
+		model.addAttribute("text", "Reportes para gerentes");
+		return "reportes";
+	}
 }
