@@ -1,45 +1,48 @@
-# Paso 11.2. Consumir otras API
+# Ejercicio. Mejora el consumo de APIs
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-La aplicación protegida consulta servicios externos y muestra el resultado.
+Hay cuatro ejercicios. Elige dos.
 
-Rama de este paso: `v2/11-2-spring-security-api-development`
+Es individual.
 
-Rama anterior: `v2/11-1-spring-security-jwt-thymeleaf-refresh` · Rama siguiente: `v2/12-spring-security-jwt-rest`
+Rama de este ejercicio: `v2/11-2-ejercicio-apis`
+
+Sale de: `v2/11-2-spring-security-api-development` · Solución: `v2/11-2-ejercicio-apis-solucion`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior.
 
-## Qué se agrega en este paso
+## Qué ya viene en la rama
 
-- `system/config/ApiClientsConfiguration`: un `RestClient` por API. `RestTemplate` está marcado para eliminarse desde Spring 7.1.
-- `application.yml`: las direcciones (`apis.*`) y los tiempos de espera (`spring.http.clients.*`).
-- `system/service/`: clientes de PokéAPI, Rick and Morty y Petstore. Distinguen «no existe» de «la API no responde».
-- `SecurityConfiguration`: eliminar una mascota es POST, lleva token CSRF y solo lo hace ADMIN.
-- `templates/`: una página para cada una y los formularios de mascotas.
-- `PROYECTO_FINAL.md`: el enunciado del proyecto.
+- El proyecto del paso 11.2.
+- `spring-boot-starter-cache`, ya en el `pom.xml`.
+- `EjercicioTest`: una prueba por ejercicio. Un servidor local hace el papel de las APIs, así que no necesita internet.
 
-## Cómo ejecutarlo
+## Cómo abrirlo en IntelliJ
 
-1. Carga la base de datos (una sola vez para todo el curso). El script crea `springsecurity`, los roles y dos usuarios:
+1. En el menú **Git**, elige **Fetch**. Después abre la lista de ramas, busca `v2/11-2-ejercicio-apis` en **Remote** y elige **Checkout**.
+2. Si IntelliJ avisa que cambió el `pom.xml`, pulsa el icono de recargar Maven.
+3. Enciende tu MariaDB con la base `springsecurity` del curso. Si tu contraseña es otra, ponla en **Run > Edit Configurations > Environment variables**, como `SPRING_DATASOURCE_PASSWD=tu_clave`.
+4. Abre `EjercicioTest` y pulsa el triángulo verde junto al nombre de la clase.
 
-   ```bash
-   mariadb -u root -p < db/springsecurity.sql
-   ```
+En la terminal es `./mvnw test -Dtest=EjercicioTest`. En Windows, `mvnw.cmd`.
 
-2. Arranca la aplicación:
+## Qué hacer
 
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+1. **Todos los personajes.** `/rickmorty?personaje=rick` muestra solo el primero. Muéstralos todos.
+2. **Anterior y Siguiente.** Agrega los botones con el parámetro `page` y el objeto `info` de la respuesta. Cada botón aparece solo si hay página. Necesita el 1.
+3. **Caché.** Guarda los Pokémon ya consultados. `ditto`, `Ditto` y ` DITTO ` deben usar la misma respuesta.
+4. **Solo ADMIN.** Permite crear y editar mascotas solo a ADMIN, y esconde los botones a los demás.
 
-La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
+## Cuándo terminas
 
-## Qué probar
+Las cuatro pruebas empiezan en rojo. Terminas cuando las dos que elegiste quedan en verde. Puedes ejecutar una sola con el triángulo verde de su método.
 
-- Entra y abre `/pokemon`, `/rickmorty` y `/pets`. Necesitas conexión a internet.
-- Busca `pikachu` y luego un nombre inventado: el segundo dice «Pokémon no encontrado».
-- Arranca con `API_POKEAPI_URL=http://localhost:1` y busca otra vez: ahora dice que PokéAPI no responde.
-- Entra como USER a `/pets`: el botón Eliminar no aparece. Con ADMIN sí.
+Si haces el 4, `ApisExternasTest.editarConservaLaCategoria` se pone en rojo, porque edita con un USER. Cámbiala a ADMIN: la regla cambió.
 
-Las mismas comprobaciones están automatizadas: `./mvnw test`.
+## Pistas
+
+- 1: el servicio devuelve `List` y la vista usa `th:each`.
+- 2: agrega `info` al record `Page`, con `next` y `prev`. Manda `page` como variable de la dirección, nunca concatenado.
+- 3: `@EnableCaching` y `@Cacheable` con una `key` en minúsculas y sin espacios.
+- 4: las reglas nuevas van antes de `/pets/**`. Los botones se esconden con `sec:authorize`.
