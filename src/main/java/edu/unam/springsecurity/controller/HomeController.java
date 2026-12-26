@@ -44,6 +44,12 @@ public class HomeController {
 		return "admin";
 	}
 
+	// Sin regla nueva: anyRequest().authenticated() ya pide haber entrado
+	@GetMapping("/perfil")
+	public String perfil() {
+		return "perfil";
+	}
+
 	@GetMapping("/login")
 	public String login() {
 		return "login";
