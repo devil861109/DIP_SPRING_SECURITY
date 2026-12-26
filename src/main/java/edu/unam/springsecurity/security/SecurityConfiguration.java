@@ -1,10 +1,11 @@
 package edu.unam.springsecurity.security;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
@@ -20,7 +21,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests((authz) -> authz
                         .requestMatchers("/", "/index", "/login", "/error", "/css/**", "/favicon.ico", "/build/**", "/images/**", "/vendors/**").permitAll()
                         .requestMatchers("/user").hasAnyRole("USER")
-                        .requestMatchers("/admin").hasAnyRole("ADMIN")
+                        .requestMatchers("/admin", "/actuator/**").hasAnyRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 //.formLogin(Customizer.withDefaults());
@@ -33,16 +34,15 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    PasswordEncoder passwordEncoder() {
-        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
-        //return new BCryptPasswordEncoder(11, new SecureRandom());
-        //return new BCryptPasswordEncoder(BCryptPasswordEncoder.BCryptVersion.$2Y, 12);
+    PasswordEncoder passwordEncoder(MeterRegistry registro) {
+        // Pon aqui el costo que elegiste al medir
+        return new EncoderMedido(new BCryptPasswordEncoder(11), registro);
     }
 
     @Bean
-    UserDetailsManager inMemoryUserDetailsManager() {
-        var user1 = User.withUsername("user").password("{noop}password").roles("USER").build();
-        var user2 = User.withUsername("admin").password("{noop}password").roles("USER", "ADMIN").build();
+    UserDetailsManager inMemoryUserDetailsManager(PasswordEncoder encoder) {
+        var user1 = User.withUsername("user").password(encoder.encode("password")).roles("USER").build();
+        var user2 = User.withUsername("admin").password(encoder.encode("password")).roles("USER", "ADMIN").build();
         return new InMemoryUserDetailsManager(user1, user2);
     }
 }
