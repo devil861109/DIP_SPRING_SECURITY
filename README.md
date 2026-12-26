@@ -1,5 +1,7 @@
 # Ejercicio. Mide y revisa tus contraseñas
 
+> Esta rama es la solución. Intenta primero el ejercicio en la rama sin `-solucion`.
+
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
 Mides los cuatro algoritmos en tu computadora, corriges código y revisas tablas con contraseñas bien y mal guardadas.

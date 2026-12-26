@@ -1,15 +1,18 @@
 package edu.unam.springsecurity.passwords;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
+import org.springframework.security.crypto.password.MessageDigestPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/** EJERCICIO 3: la tabla de un sistema viejo trae MD5 sin prefijo. */
+import java.util.Map;
+
 public class Migracion {
-    /**
-     * Cambia este encoder por uno que lea el MD5 viejo y escriba lo nuevo con {bcrypt}.
-     * Pista: DelegatingPasswordEncoder y setDefaultPasswordEncoderForMatches.
-     */
+    /** Lee el MD5 viejo y escribe lo nuevo con {bcrypt}. */
     public static PasswordEncoder encoder() {
-        return new BCryptPasswordEncoder(12);
+        var encoder = new DelegatingPasswordEncoder("bcrypt", Map.of("bcrypt", new BCryptPasswordEncoder(12)));
+        // MessageDigestPasswordEncoder sale tachado a propósito: aquí solo lee lo viejo, nunca escribe
+        encoder.setDefaultPasswordEncoderForMatches(new MessageDigestPasswordEncoder("MD5"));
+        return encoder;
     }
 }

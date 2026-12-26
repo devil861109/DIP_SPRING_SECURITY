@@ -3,31 +3,21 @@ package edu.unam.springsecurity.passwords;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
-
-/** EJERCICIO 2: hay tres problemas. Uno impide que el login funcione. */
+/**
+ * Lo que tenía mal:
+ * 1. Guardaba con SHA-256 y comparaba con bcrypt: nadie podía entrar.
+ * 2. SHA-256 sin sal es rápido y deja ver las contraseñas repetidas.
+ * 3. El costo 4 es el mínimo. Pon el que mediste.
+ */
 public class Registro {
-    private final PasswordEncoder encoder = new BCryptPasswordEncoder(4);
+    private final PasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
     /** Devuelve lo que se guarda en la tabla. */
     public String registrar(String contrasena) {
-        return sha256(contrasena);
+        return encoder.encode(contrasena);
     }
 
-    /** El login. Esta línea está bien. */
     public boolean entrar(String contrasena, String guardado) {
         return encoder.matches(contrasena, guardado);
-    }
-
-    private static String sha256(String texto) {
-        try {
-            byte[] hash = MessageDigest.getInstance("SHA-256").digest(texto.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(hash);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }
