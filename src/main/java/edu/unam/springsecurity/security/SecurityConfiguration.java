@@ -2,23 +2,21 @@ package edu.unam.springsecurity.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
+/** EJERCICIO: revisa esta clase, application.yml y RegistroDeToken. Hay tres problemas y una trampa. */
 @Configuration
 public class SecurityConfiguration {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.GET, "/v1/contact-type/**").hasAnyRole("USER", "ADMIN")
-                        .requestMatchers("/v1/contact-type/**").hasRole("ADMIN")
+                        .requestMatchers("/v1/**").hasAnyRole("USER", "ADMIN")
                         .anyRequest().authenticated())
-                // El token viaja en la cabecera Authorization: el navegador no la manda solo.
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

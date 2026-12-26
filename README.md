@@ -1,73 +1,44 @@
-# Paso 14.1. Una API protegida por Keycloak
+# Ejercicio. Revisa un resource server
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-La aplicación cambia de papel: ya no inicia sesión a nadie. Recibe un token, lo valida y decide.
+Alguien cambió la configuración del paso 14.1. Quedaron tres problemas y una trampa: algo que parece error y está bien.
 
-Rama de este paso: `v2/14-1-spring-security-oauth2-keycloak-api`
+Es individual.
 
-Rama anterior: `v2/14-spring-security-oauth2-keycloak`
+Rama de este ejercicio: `v2/14-1-ejercicio-oauth2`
 
-**Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior y Docker.
+Sale de: `v2/14-1-spring-security-oauth2-keycloak-api` · Solución: `v2/14-1-ejercicio-oauth2-solucion`
 
-## Qué se agrega en este paso
+**Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2.
 
-- `pom.xml`: `spring-boot-starter-security-oauth2-resource-server` en lugar del cliente.
-- `application.yml`: `issuer-uri` y `audiences`.
-- `security/KeyCloakRoleConverter`: roles del access token.
-- `SecurityConfiguration`: consultar pide USER o ADMIN; dar de alta pide ADMIN.
+## Qué ya viene en la rama
 
-## Cómo ejecutarlo
+- `application.yml`, `SecurityConfiguration` y `RegistroDeToken`: ahí están los problemas.
+- `EjercicioTest`: cuatro pruebas. No necesitan Keycloak ni base de datos.
 
-1. Prepara los secretos locales y cambia los valores del archivo `.env`:
+## Cómo abrirlo en IntelliJ
 
-   ```bash
-   cp .env.example .env
-   ```
+1. En el menú **Git**, elige **Fetch**. Después abre la lista de ramas, busca `v2/14-1-ejercicio-oauth2` en **Remote** y elige **Checkout**.
+2. Si IntelliJ avisa que cambió el `pom.xml`, pulsa el icono de recargar Maven.
+3. Abre `EjercicioTest` y pulsa el triángulo verde junto al nombre de la clase.
 
-2. Levanta Keycloak en `http://localhost:8080`:
+En la terminal es `./mvnw test -Dtest=EjercicioTest`. En Windows, `mvnw.cmd`.
 
-   ```bash
-   docker compose up -d
-   ```
+## Qué hacer
 
-3. Carga el catálogo de contactos (usa la base `springsecurity` de los pasos anteriores):
+1. Lee los tres archivos y anota qué cambiarías antes de ejecutar las pruebas.
+2. Ejecuta `EjercicioTest`. Hay tres en rojo.
+3. Corrige los tres problemas sin romper la que ya está en verde.
+4. Contesta: el token dura una hora, se emitió a las 9:00 y a las 9:05 despiden a la persona. ¿Hasta cuándo entra?
 
-   ```bash
-   mariadb -u root -p springsecurity < db/agenda.sql
-   ```
+## Cuándo terminas
 
-4. Carga los secretos en la terminal y arranca:
+Terminas cuando las cuatro pruebas de `EjercicioTest` quedan en verde. `AccesoTest`, la del paso 14.1, también vuelve a pasar.
 
-   ```bash
-   set -a; . ./.env; set +a
-   ./mvnw spring-boot:run
-   ```
+## Pistas
 
-La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd` y define las variables con `$env:NOMBRE="valor"`.
-
-## Qué probar
-
-- Pide un token como aplicación, sin usuario:
-
-  ```bash
-  TOKEN=$(curl -s http://localhost:8080/realms/SpringBootAppTest/protocol/openid-connect/token \
-    -d grant_type=client_credentials -d client_id=springbootapilector \
-    -d client_secret=$KEYCLOAK_LECTOR_SECRET | jq -r .access_token)
-  ```
-- Consulta (200) y da de alta (403, porque este cliente solo tiene USER):
-
-  ```bash
-  curl -i http://localhost:8090/v1/contact-type/get-contact-types -H "Authorization: Bearer $TOKEN"
-  curl -i -X POST http://localhost:8090/v1/contact-type -H "Authorization: Bearer $TOKEN" \
-    -H 'Content-Type: application/json' -d '{"name":"Deportivo"}'
-  ```
-- Repite con el cliente `springbootapitest` y `$KEYCLOAK_CLIENT_SECRET`, que tiene ADMIN: el alta responde 201.
-- Sin token, o con uno alterado o caducado, la respuesta es 401.
-
-Las mismas comprobaciones están automatizadas: `./mvnw test`.
-
-## Para comentar en clase
-
-- No se usa el *password grant*: la RFC 9700 lo prohíbe.
-- `audiences` rechaza los tokens del mismo realm que se emitieron para otra aplicación.
+- ¿Quién revisa que el token venga de tu Keycloak y sea para tu aplicación? Compara `application.yml` con el paso 14.1.
+- Consultar y dar de alta no piden lo mismo.
+- En producción, la dirección del emisor va por `https`.
+- ¿Esta API usa cookies? De eso depende que CSRF pueda estar apagado.
