@@ -1,32 +1,45 @@
-# Paso 5.1. La interfaz completa
+# Ejercicio. Tu página de perfil
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-La misma seguridad del paso 5 con la plantilla visual que usa el resto del curso.
+Integras una página de la plantilla y muestras los datos de quien entró.
 
-Rama de este paso: `v2/5-1-spring-security-personalized-gui`
+Es individual.
 
-Rama anterior: `v2/5-spring-security-personalized-logout` · Rama siguiente: `v2/6-spring-security-user-role-db-creation`
+Rama de este ejercicio: `v2/5-1-ejercicio-perfil`
+
+Sale de: `v2/5-1-spring-security-personalized-gui` · Solución: `v2/5-1-ejercicio-perfil-solucion`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2.
 
-## Qué se agrega en este paso
+## Qué ya viene en la rama
 
-- `static/`: estilos, imágenes y bibliotecas.
-- `templates/`: todas las páginas con el nuevo diseño.
+- El proyecto del paso 5.1, sin cambios.
+- `EjercicioTest`: tres pruebas que dicen si ya quedó.
 
-## Cómo ejecutarlo
+## Cómo abrirlo en IntelliJ
 
-1. Arranca la aplicación:
+1. En el menú **Git**, elige **Fetch**. Después abre la lista de ramas, busca `v2/5-1-ejercicio-perfil` en **Remote** y elige **Checkout**.
+2. Si IntelliJ avisa que cambió el `pom.xml`, pulsa el icono de recargar Maven.
+3. Abre `EjercicioTest` y pulsa el triángulo verde junto al nombre de la clase.
 
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+En la terminal es `./mvnw test -Dtest=EjercicioTest`. En Windows, `mvnw.cmd`.
 
-La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
+## Qué hacer
 
-## Qué probar
+1. Crea la página `/perfil`. Puedes partir de `user.html` o de otra página de la plantilla.
+2. Que solo la abra quien ya entró.
+3. Muestra su nombre y sus roles.
+4. Agrega dentro de la página un botón de salida, además del que ya trae el menú.
+5. Arranca la aplicación y pruébala con `user` y con `admin`. La contraseña es `password`.
 
-- Repite las pruebas de los pasos 3 a 5: el comportamiento es el mismo.
+## Cuándo terminas
 
-Las mismas comprobaciones están automatizadas: `./mvnw test`.
+Dos pruebas de `EjercicioTest` empiezan en rojo y una ya está en verde. Terminas cuando las tres quedan en verde. ¿Por qué esa ya pasaba?
+
+## Pistas
+
+- ¿Hace falta una regla nueva? Lee la última línea de `authorizeHttpRequests`.
+- Los datos salen con `sec:authentication="name"` y `sec:authentication="principal.authorities"`.
+- El botón es un formulario POST a `/doLogout`. Con `th:action`, el token CSRF se agrega solo. Con `action`, responde 403.
+- Los estilos van con `th:href="@{/vendors/...}"`.
