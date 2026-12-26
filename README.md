@@ -1,5 +1,7 @@
 # Ejercicio. Dale permiso a otra página
 
+> Esta rama es la solución. Intenta primero el ejercicio en la rama sin `-solucion`.
+
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
 Una página de otro origen quiere leer tu portada. El navegador la bloquea hasta que tú das permiso.
