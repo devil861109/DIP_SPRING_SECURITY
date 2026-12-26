@@ -1,5 +1,7 @@
 # Ejercicio. Revisa una conexión a LDAP
 
+> Esta rama es la solución. Intenta primero el ejercicio en la rama sin `-solucion`.
+
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
 Recibes una clase que se conecta al directorio de una empresa. Funciona, pero tiene cuatro problemas.

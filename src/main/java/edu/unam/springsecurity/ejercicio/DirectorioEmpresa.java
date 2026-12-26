@@ -4,25 +4,28 @@ import org.springframework.core.env.Environment;
 import org.springframework.ldap.core.AttributesMapper;
 import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.ldap.core.support.LdapContextSource;
+import org.springframework.ldap.query.LdapQuery;
+import org.springframework.ldap.query.LdapQueryBuilder;
 
 import java.util.List;
 
-/** EJERCICIO: encuentra y corrige los cuatro problemas. La aplicación no usa esta clase. */
+/** Los cuatro problemas, corregidos. La aplicación no usa esta clase. */
 public class DirectorioEmpresa {
 
-    /** En env ya están directorio.url, directorio.usuario y directorio.contrasena. */
+    /** La dirección va con ldaps:// y la cuenta solo necesita leer. Nada de eso se escribe en el código. */
     public static LdapContextSource conexion(Environment env) {
         var contextSource = new LdapContextSource();
-        contextSource.setUrl("ldap://dir.empresa.mx:389");
-        contextSource.setUserDn("cn=admin,dc=empresa,dc=mx");
-        contextSource.setPassword("Admin2024");
+        contextSource.setUrl(env.getRequiredProperty("directorio.url"));
+        contextSource.setUserDn(env.getRequiredProperty("directorio.usuario"));
+        contextSource.setPassword(env.getRequiredProperty("directorio.contrasena"));
         return contextSource;
     }
 
     /** Devuelve el nombre (cn) de quien tenga ese uid. */
     public static List<String> buscar(LdapTemplate ldap, String usuario) {
-        String filtro = "(uid=" + usuario + ")";
-        return ldap.search("ou=usuarios,dc=unam,dc=org", filtro,
+        // is() escapa lo que escribio la persona
+        LdapQuery consulta = LdapQueryBuilder.query().base("ou=usuarios,dc=unam,dc=org").where("uid").is(usuario);
+        return ldap.search(consulta,
                 (AttributesMapper<String>) datos -> (String) datos.get("cn").get());
     }
 }
