@@ -1,48 +1,42 @@
-# Paso 11. JWT en una cookie
+# Ejercicio. Revisa un token
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-La sesión del servidor se cambia por un token firmado que viaja en una cookie.
+Recibes una clase que crea y valida tokens. Tiene cuatro problemas.
 
-Rama de este paso: `v2/11-spring-security-jwt-thymeleaf`
+Es individual.
 
-Rama anterior: `v2/10-1-spring-security-ldap-unboundid-unam` · Rama siguiente: `v2/11-1-spring-security-jwt-thymeleaf-refresh`
+Rama de este ejercicio: `v2/11-ejercicio-jwt`
 
-**Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior.
+Sale de: `v2/11-spring-security-jwt-thymeleaf` · Solución: `v2/11-ejercicio-jwt-solucion`
 
-## Qué se agrega en este paso
+**Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2.
 
-- `security/jwt/JWTTokenProvider`: crea y valida el token.
-- `security/jwt/JWTAuthenticationFilter`: lee la cookie en cada petición.
-- `security/logout/CustomLogoutSuccessHandler`: borra la cookie.
-- `FLUJO.md`: el recorrido completo.
+## Qué ya viene en la rama
 
-## Cómo ejecutarlo
+- `ejercicio/TokensConProblemas`: la clase que vas a corregir. La aplicación no la usa.
+- `EjercicioTest`: una prueba por problema. No necesita base de datos.
 
-1. Carga la base de datos (una sola vez para todo el curso). El script crea `springsecurity`, los roles y dos usuarios:
+## Cómo abrirlo en IntelliJ
 
-   ```bash
-   mariadb -u root -p < db/springsecurity.sql
-   ```
+1. En el menú **Git**, elige **Fetch**. Después abre la lista de ramas, busca `v2/11-ejercicio-jwt` en **Remote** y elige **Checkout**.
+2. Si IntelliJ avisa que cambió el `pom.xml`, pulsa el icono de recargar Maven.
+3. Abre `EjercicioTest` y pulsa el triángulo verde junto al nombre de la clase.
 
-2. Arranca la aplicación:
+En la terminal es `./mvnw test -Dtest=EjercicioTest`. En Windows, `mvnw.cmd`.
 
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+## Qué hacer
 
-La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
+1. Lee `TokensConProblemas` y encuentra los cuatro problemas antes de ejecutar las pruebas.
+2. Ejecuta `EjercicioTest`. Las cuatro fallan por el mismo: JJWT rechaza una llave tan corta.
+3. Corrígelos uno por uno.
+4. Contesta: con el código original, alguien renuncia hoy a las 9. ¿Cuándo deja de tener acceso?
 
-## Qué probar
+## Cuándo terminas
 
-- Entra con `user@unam.mx` / `user` y busca la cookie `token` en las herramientas del navegador.
-- Copia el token en un decodificador: se lee sin la llave. Por eso no lleva datos sensibles.
-- Pulsa salir: la cookie desaparece y `/user` pide login.
+Las pruebas de `EjercicioTest` empiezan en rojo. Terminas cuando todas quedan en verde.
 
-Las mismas comprobaciones están automatizadas: `./mvnw test`.
+## Pistas
 
-## Para comentar en clase
-
-- El navegador manda la cookie solo, así que CSRF se queda activo.
-- El token dura 15 minutos (`jwt.expirationInSeconds`).
-- La llave que trae `application.yml` es pública y solo sirve para la clase. Cámbiala con `SPRING_JWT_SECRET`.
+- El constructor recibe la llave y no la usa.
+- Compara el resto, línea por línea, con `JWTTokenProvider`.
