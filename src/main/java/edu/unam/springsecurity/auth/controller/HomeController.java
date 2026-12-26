@@ -7,10 +7,13 @@ import edu.unam.springsecurity.auth.service.UserInfoService;
 import edu.unam.springsecurity.system.service.AdminService;
 import edu.unam.springsecurity.system.service.HomeService;
 import edu.unam.springsecurity.system.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import java.util.HashSet;
@@ -80,7 +83,10 @@ public class HomeController {
 	}
 
 	@PostMapping("/process_register")
-	public String processRegister(UserInfoDTO user) throws UserInfoNotFoundException {
+	public String processRegister(@Valid @ModelAttribute("user") UserInfoDTO user, BindingResult errores, Model model) {
+		if (errores.hasErrors()) {
+			return regresar(user, model, "La contraseña debe tener entre 8 y 64 caracteres.");
+		}
 		// El id nunca viene del formulario: con un id existente, save() sobrescribiria a ese usuario
 		user.setUseId(null);
 		user.setUseIdStatus(1);
@@ -89,7 +95,31 @@ public class HomeController {
 		user.setUseInfoRoles(roles);
 		user.setUseCreatedBy(1L);
 		user.setUseModifiedBy(1L);
-		userInfoService.save(user);
+		try {
+			userInfoService.save(user);
+		} catch (UserInfoNotFoundException e) {
+			return regresar(user, model, "Ese correo ya tiene una cuenta.");
+		}
 		return "register_success";
+	}
+
+	@GetMapping("/usuarios")
+	@PreAuthorize("hasAuthority('ADMIN')")
+	public String usuarios(Model model) {
+		// Solo lo que muestra la pagina: el hash no sale de aqui
+		model.addAttribute("usuarios", userInfoService.findAll().stream()
+				.map(u -> new UsuarioDeLista(u.getUseFirstName() + " " + u.getUseLastName(), u.getUseEmail(),
+						u.getUseIdStatus() == 1 ? "Activo" : "Inactivo"))
+				.toList());
+		return "usuarios";
+	}
+
+	public record UsuarioDeLista(String nombre, String correo, String estado) {
+	}
+
+	private String regresar(UserInfoDTO user, Model model, String mensaje) {
+		user.setUsePasswd(null);
+		model.addAttribute("mensaje", mensaje);
+		return "signup_form";
 	}
 }

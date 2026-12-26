@@ -35,7 +35,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/", "/index", "/login", "/register", "/process_register", "/error",
                                 "/css/**", "/favicon.ico", "/build/**", "/images/**", "/vendors/**").permitAll()
                         .requestMatchers("/user").hasAnyAuthority("USER")
-                        .requestMatchers("/admin").hasAnyAuthority("ADMIN")
+                        .requestMatchers("/admin", "/usuarios").hasAnyAuthority("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .formLogin(login -> login

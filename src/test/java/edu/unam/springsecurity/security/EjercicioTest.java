@@ -54,7 +54,11 @@ class EjercicioTest {
                 .andExpect(content().string(not(containsString("$2a$"))));
     }
 
-    // El punto 4 es tuyo: agrega aquí la prueba de que un USER recibe 403 en /usuarios.
+    @Test
+    void unUserNoVeLaLista() throws Exception {
+        mvc.perform(get("/usuarios").with(user("x").authorities(new SimpleGrantedAuthority("USER"))))
+                .andExpect(status().isForbidden());
+    }
 
     private static MockHttpServletRequestBuilder registro(String correo, String contrasena) {
         return post("/process_register").with(csrf())
