@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- La configuracion normal de Spring Boot. Las propiedades logging.* siguen funcionando. -->
+    <include resource="org/springframework/boot/logging/logback/base.xml"/>
+
+    <!-- EXTRA: solo en prod, los accesos se guardan tambien en su propio archivo y por mas tiempo. -->
+    <springProfile name="prod">
+        <appender name="SEGURIDAD" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>logs/seguridad.log</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <fileNamePattern>logs/seguridad.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+                <maxFileSize>50MB</maxFileSize>
+                <maxHistory>90</maxHistory>
+                <totalSizeCap>2GB</totalSizeCap>
+            </rollingPolicy>
+            <encoder>
+                <!-- replace: un salto de linea en un dato no puede inventar otro renglon -->
+                <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{requestId}] %replace(%msg){'[\r\n]+', ' '}%n</pattern>
+            </encoder>
+        </appender>
+        <logger name="edu.unam.springsecurity.logging.AuditoriaLogin">
+            <appender-ref ref="SEGURIDAD"/>
+        </logger>
+    </springProfile>
+</configuration>
