@@ -14,8 +14,9 @@ Sale de: `v2/8-spring-security-user-registry` · Solución: `v2/8-ejercicio-logg
 
 ## Qué ya viene en la rama
 
-- El proyecto del paso 8, sin cambios.
+- El proyecto del paso 8.
 - `EjercicioTest`: cuatro pruebas que leen la consola.
+- `application-prod.properties` y `logback-spring.xml`: la configuración de producción, para el extra.
 
 ## Cómo abrirlo en IntelliJ
 
@@ -45,3 +46,14 @@ Las pruebas de `EjercicioTest` empiezan en rojo. Terminas cuando todas quedan en
 - Quita el número en un `finally`, o lo hereda la siguiente petición.
 - `AuditoriaLogin` usa `@EventListener` con `AuthenticationSuccessEvent` y `AbstractAuthenticationFailureEvent`.
 - Si el login falla no escribas el usuario: a veces ahí teclean la contraseña.
+
+## Extra. Como en producción
+
+Hazlo cuando `EjercicioTest` esté en verde.
+
+1. En **Run > Edit Configurations**, escribe `prod` en **Active profiles** y arranca.
+2. Entra una vez bien y otra mal.
+3. Abre la carpeta `logs`. `app.log` tiene todo y `seguridad.log` solo los accesos.
+4. Revisa los límites en los dos archivos de configuración: tamaño, días y tope total.
+
+En un contenedor no uses archivos: escribe a la consola, y Docker o la nube lo guardan. Ahí el límite lo pone quien lo recoge.
