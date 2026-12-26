@@ -1,44 +1,46 @@
-# Paso 8. Registro de usuarios
+# Ejercicio. Mejora el registro
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-Una persona nueva puede crear su cuenta.
+El registro del paso 8 funciona, pero le faltan tres cosas que una aplicación real necesita.
 
-Rama de este paso: `v2/8-spring-security-user-registry`
+Es individual.
 
-Rama anterior: `v2/7-spring-security-db-configuration` · Rama siguiente: `v2/10-spring-security-ldap-unboundid`
+Rama de este ejercicio: `v2/8-ejercicio-registro`
+
+Sale de: `v2/8-spring-security-user-registry` · Solución: `v2/8-ejercicio-registro-solucion`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior.
 
-## Qué se agrega en este paso
+## Qué ya viene en la rama
 
-- `HomeController`: `GET /register` y `POST /process_register`.
-- `templates/signup_form.html` y `register_success.html`.
-- `FLUJO.md`: el recorrido del login, clase por clase.
+- El proyecto del paso 8.
+- `spring-boot-starter-validation`, ya en el `pom.xml`.
+- `EjercicioTest`: tres pruebas. No dejan datos en tu base.
 
-## Cómo ejecutarlo
+## Cómo abrirlo en IntelliJ
 
-1. Carga la base de datos (una sola vez para todo el curso). El script crea `springsecurity`, los roles y dos usuarios:
+1. En el menú **Git**, elige **Fetch**. Después abre la lista de ramas, busca `v2/8-ejercicio-registro` en **Remote** y elige **Checkout**.
+2. Si IntelliJ avisa que cambió el `pom.xml`, pulsa el icono de recargar Maven.
+3. Enciende tu MariaDB con la base `springsecurity` del curso. Si tu contraseña es otra, ponla en **Run > Edit Configurations > Environment variables**, como `SPRING_DATASOURCE_PASSWD=tu_clave`.
+4. Abre `EjercicioTest` y pulsa el triángulo verde junto al nombre de la clase.
 
-   ```bash
-   mariadb -u root -p < db/springsecurity.sql
-   ```
+En la terminal es `./mvnw test -Dtest=EjercicioTest`. En Windows, `mvnw.cmd`.
 
-2. Arranca la aplicación:
+## Qué hacer
 
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+1. Si el correo ya existe, regresa al formulario con un mensaje y sin perder lo escrito. La contraseña no se devuelve.
+2. Valida en el servidor que la contraseña tenga 8 caracteres o más, aunque alguien se salte el navegador.
+3. Crea `/usuarios`, solo para ADMIN. Lista nombre, correo y estado. Nunca el hash.
+4. Agrega en `EjercicioTest` la prueba de que un USER recibe 403 en `/usuarios`.
 
-La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
+## Cuándo terminas
 
-## Qué probar
+Las tres pruebas de `EjercicioTest` empiezan en rojo. Terminas cuando esas y la tuya quedan en verde.
 
-- Crea una cuenta en `/register` y entra con ella.
-- Consulta la tabla de usuarios: la contraseña está guardada como hash de BCrypt.
+## Pistas
 
-Las mismas comprobaciones están automatizadas: `./mvnw test`.
-
-## Para comentar en clase
-
-- El rol lo asigna el servidor. Nunca se toma del formulario, porque cualquiera podría registrarse como administrador.
+- Para el punto 1, captura `UserInfoNotFoundException` en `processRegister` y devuelve `signup_form`.
+- El formulario espera el objeto con el nombre `user`: usa `@ModelAttribute("user")`.
+- Para el punto 2, `@Size(min = 8)` en el DTO, `@Valid` en el parámetro y `BindingResult` justo después.
+- Para el punto 3, `@PreAuthorize("hasAuthority('ADMIN')")` y además una regla por ruta.
