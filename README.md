@@ -1,44 +1,47 @@
-# Paso 8. Registro de usuarios
+# Ejercicio. Arregla el log de tu proyecto
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-Una persona nueva puede crear su cuenta.
+El paso 8 escribe en la consola con `System.out` y no dice quién entró. Lo dejas listo para producción.
 
-Rama de este paso: `v2/8-spring-security-user-registry`
+Es individual.
 
-Rama anterior: `v2/7-spring-security-db-configuration` · Rama siguiente: `v2/10-spring-security-ldap-unboundid`
+Rama de este ejercicio: `v2/8-ejercicio-logging`
+
+Sale de: `v2/8-spring-security-user-registry` · Solución: `v2/8-ejercicio-logging-solucion`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior.
 
-## Qué se agrega en este paso
+## Qué ya viene en la rama
 
-- `HomeController`: `GET /register` y `POST /process_register`.
-- `templates/signup_form.html` y `register_success.html`.
-- `FLUJO.md`: el recorrido del login, clase por clase.
+- El proyecto del paso 8, sin cambios.
+- `EjercicioTest`: cuatro pruebas que leen la consola.
 
-## Cómo ejecutarlo
+## Cómo abrirlo en IntelliJ
 
-1. Carga la base de datos (una sola vez para todo el curso). El script crea `springsecurity`, los roles y dos usuarios:
+1. En el menú **Git**, elige **Fetch**. Después abre la lista de ramas, busca `v2/8-ejercicio-logging` en **Remote** y elige **Checkout**.
+2. Si IntelliJ avisa que cambió el `pom.xml`, pulsa el icono de recargar Maven.
+3. Enciende tu MariaDB con la base `springsecurity` del curso. Si tu contraseña es otra, ponla en **Run > Edit Configurations > Environment variables**, como `SPRING_DATASOURCE_PASSWD=tu_clave`.
+4. Abre `EjercicioTest` y pulsa el triángulo verde junto al nombre de la clase.
 
-   ```bash
-   mariadb -u root -p < db/springsecurity.sql
-   ```
+En la terminal es `./mvnw test -Dtest=EjercicioTest`. En Windows, `mvnw.cmd`.
 
-2. Arranca la aplicación:
+## Qué hacer
 
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+1. Crea `RequestIdFilter` en un paquete `logging`: un número de 8 caracteres para cada petición.
+2. Agrega `[%X{requestId}]` a `logging.pattern.console`.
+3. Crea `AuditoriaLogin`: `login correcto usuario=...` en INFO y `login fallido motivo=...` en WARN.
+4. Quita los `System.out.println` de `HomeController`.
+5. En `UserInfoServiceImpl.save`, no escribas el objeto completo: basta su id.
+6. En `UserDetailsServiceImpl`, baja a DEBUG la línea que escribe el correo.
 
-La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
+## Cuándo terminas
 
-## Qué probar
+Las pruebas de `EjercicioTest` empiezan en rojo. Terminas cuando todas quedan en verde. Los puntos 4 y 5 no tienen prueba: revísalos tú.
 
-- Crea una cuenta en `/register` y entra con ella.
-- Consulta la tabla de usuarios: la contraseña está guardada como hash de BCrypt.
+## Pistas
 
-Las mismas comprobaciones están automatizadas: `./mvnw test`.
-
-## Para comentar en clase
-
-- El rol lo asigna el servidor. Nunca se toma del formulario, porque cualquiera podría registrarse como administrador.
+- El filtro extiende `OncePerRequestFilter` y lleva `@Component` y `@Order(Ordered.HIGHEST_PRECEDENCE)`.
+- Quita el número en un `finally`, o lo hereda la siguiente petición.
+- `AuditoriaLogin` usa `@EventListener` con `AuthenticationSuccessEvent` y `AbstractAuthenticationFailureEvent`.
+- Si el login falla no escribas el usuario: a veces ahí teclean la contraseña.
