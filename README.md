@@ -1,5 +1,7 @@
 # Ejercicio. Arregla el log de tu proyecto
 
+> Esta rama es la solución. Intenta primero el ejercicio en la rama sin `-solucion`.
+
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
 El paso 8 escribe en la consola con `System.out` y no dice quién entró. Lo dejas listo para producción.

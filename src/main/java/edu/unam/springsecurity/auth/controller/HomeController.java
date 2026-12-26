@@ -63,13 +63,11 @@ public class HomeController {
 
 	@PostMapping("/login_success_handler")
 	public String loginSuccessHandler() {
-		System.out.println("Logging user login success...");
 		return "index";
 	}
 
 	@PostMapping("/login_failure_handler")
 	public String loginFailureHandler() {
-		System.out.println("Login failure handler....");
 		return "login";
 	}
 

@@ -51,13 +51,12 @@ public class UserInfoServiceImpl implements UserInfoService {
 
     @Override
     public UserInfoDTO save(UserInfoDTO userAdmin) throws UserInfoNotFoundException {
-        log.info("Service - UserAdmin.save");
-        log.info("Service - UserAdmin.save object {} ", userAdmin);
         if (existsByUseEmail(userAdmin.getUseEmail()))
             throw new UserInfoNotFoundException(userAdmin.getUseEmail());
         userAdmin.setUsePasswd(passwordEncoder.encode(userAdmin.getUsePasswd()));
         UserInfo finalStatus = convertDTOtoEntity(userAdmin);
         finalStatus = userInfoRepository.save(finalStatus);
+        log.info("usuario guardado id={}", finalStatus.getUseId());
         return convertEntityToDTO(finalStatus);
     }
 

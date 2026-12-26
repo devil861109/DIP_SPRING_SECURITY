@@ -29,7 +29,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        log.info("Security - UserDetailsServiceImpl.loadUserByUsername {}", username);
+        log.debug("Security - UserDetailsServiceImpl.loadUserByUsername {}", username);
         UserInfo userInfo = Optional.ofNullable(userInfoRepository.findByUseEmail(username))
                 .orElseThrow(() -> new UsernameNotFoundException("User not found in database"));
         String userName = userInfo.getUseEmail();
