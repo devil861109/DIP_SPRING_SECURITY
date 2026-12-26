@@ -16,6 +16,7 @@
 				<li class="nav-item"><a href="/">Home</a></li>
 				<li sec:authorize="hasRole('USER')" class="nav-item"><a href="/user">User</a></li>
 				<li sec:authorize="hasRole('ADMIN')" class="nav-item"><a href="/admin">Admin</a></li>
+				<li sec:authorize="isAuthenticated()" class="nav-item"><a href="/perfil">Perfil</a></li>
 				<li sec:authorize="!isAuthenticated()" class="nav-item"><a href="/login">Login</a></li>
 				<li sec:authorize="isAuthenticated()" class="nav-item">
 					<form class="link" th:action="@{/doLogout}" method="post">
