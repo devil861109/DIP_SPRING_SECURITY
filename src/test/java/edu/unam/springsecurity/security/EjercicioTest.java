@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Al empezar, dos pruebas están en rojo. Terminas cuando las cinco quedan en verde. */
+/** Las cinco pruebas del ejercicio, en verde. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class EjercicioTest {

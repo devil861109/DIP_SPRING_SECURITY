@@ -1,5 +1,7 @@
 # Ejercicio. Cada quien ve solo lo suyo
 
+> Esta rama es la solución. Intenta primero el ejercicio en la rama sin `-solucion`.
+
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
 La API revisa que traigas un token. No revisa que los datos que pides sean tuyos. Tú agregas esa revisión.
