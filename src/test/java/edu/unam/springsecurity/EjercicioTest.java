@@ -24,7 +24,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Al empezar hay tres en rojo. Terminas cuando todo queda en verde. No necesita Keycloak ni base de datos. */
+/** Al empezar hay tres en rojo. Terminas cuando todo queda en verde. No necesita Keycloak, pero sí MariaDB encendida. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ExtendWith(OutputCaptureExtension.class)
