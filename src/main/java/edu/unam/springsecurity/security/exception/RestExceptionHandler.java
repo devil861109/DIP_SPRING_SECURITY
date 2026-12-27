@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
@@ -160,6 +161,18 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
                 .errorStatus(HttpStatus.UNAUTHORIZED)
                 .errorCode(HttpStatus.UNAUTHORIZED.value())
                 .errorMessage("Usuario o contraseña incorrectos")
+                .timestamp(LocalDateTime.now())
+                .build();
+        return buildResponseEntity(response);
+    }
+
+    // Un @PreAuthorize que dice que no lanza esta excepción. Sin este método la atrapa handleAll y sale un 500.
+    @ExceptionHandler({AccessDeniedException.class})
+    public ResponseEntity<Object> handleAccessDenied(AccessDeniedException ex) {
+        ExceptionResponse response = ExceptionResponse.builder()
+                .errorStatus(HttpStatus.FORBIDDEN)
+                .errorCode(HttpStatus.FORBIDDEN.value())
+                .errorMessage("No tienes permiso")
                 .timestamp(LocalDateTime.now())
                 .build();
         return buildResponseEntity(response);
