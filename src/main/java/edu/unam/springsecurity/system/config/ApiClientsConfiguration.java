@@ -1,21 +1,20 @@
 package edu.unam.springsecurity.system.config;
 
+import edu.unam.springsecurity.system.client.PokeApi;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.service.registry.ImportHttpServices;
 
 /**
- * Un RestClient por cada API. Las direcciones estan en application.yml (apis.*)
- * y los tiempos de espera en spring.http.clients.*: Spring Boot los aplica al builder.
+ * PokeAPI usa una interfaz HTTP: su direccion esta en spring.http.serviceclient.pokeapi.
+ * Rick and Morty y PetStore siguen con un RestClient cada una, con su direccion en apis.*.
+ * Los tiempos de espera de spring.http.clients.* valen para las tres.
  */
 @Configuration
+@ImportHttpServices(group = "pokeapi", types = PokeApi.class)
 public class ApiClientsConfiguration {
-
-    @Bean
-    RestClient pokeApi(RestClient.Builder builder, @Value("${apis.pokeapi}") String url) {
-        return builder.baseUrl(url).build();
-    }
 
     @Bean
     RestClient rickMortyApi(RestClient.Builder builder, @Value("${apis.rickmorty}") String url) {

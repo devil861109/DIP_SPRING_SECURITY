@@ -1,45 +1,41 @@
-# Paso 11.2. Consumir otras API
+# Extra del paso 11.2. La misma búsqueda, con una interfaz HTTP
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-La aplicación protegida consulta servicios externos y muestra el resultado.
+El buscador de Pokémon hace lo mismo que en el paso 11.2. Cambia quién escribe la llamada: antes la escribías tú con `RestClient`, ahora escribes una interfaz y Spring hace la llamada.
 
-Rama de este paso: `v2/11-2-spring-security-api-development`
+Rama de este extra: `v2/11-2-extra-interfaz-http`
 
-Rama anterior: `v2/11-1-spring-security-jwt-thymeleaf-refresh` · Rama siguiente: `v2/12-spring-security-jwt-rest`
+Sale de: `v2/11-2-spring-security-api-development`. El curso sigue en `v2/12-spring-security-jwt-rest`, que no necesita este extra.
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior.
 
-## Qué se agrega en este paso
+## Qué cambia
 
-- `system/config/ApiClientsConfiguration`: un `RestClient` por API. `RestTemplate` está marcado para eliminarse desde Spring 7.1.
-- `application.yml`: las direcciones (`apis.*`) y los tiempos de espera (`spring.http.clients.*`).
-- `system/service/`: clientes de PokéAPI, Rick and Morty y Petstore. Distinguen «no existe» de «la API no responde».
-- `SecurityConfiguration`: eliminar una mascota es POST, lleva token CSRF y solo lo hace ADMIN.
-- `templates/`: una página para cada una y los formularios de mascotas.
-- `PROYECTO_FINAL.md`: el enunciado del proyecto.
+- `system/client/PokeApi`: la interfaz. Dice la ruta y qué regresa.
+- `system/config/ApiClientsConfiguration`: `@ImportHttpServices` le pide a Spring que cree el cliente. Ya no hace falta el bean `pokeApi`.
+- `application.yml`: la dirección va en `spring.http.serviceclient.pokeapi.base-url`. `pokeapi` es el nombre del grupo.
+- `system/service/PokemonService`: usa la interfaz. El `catch` del 404 se queda igual.
 
-## Cómo ejecutarlo
+## Qué no cambia
 
-1. Carga la base de datos (una sola vez para todo el curso). El script crea `springsecurity`, los roles y dos usuarios:
+- El controlador, la vista, el DTO y los permisos.
+- Los tiempos de espera de `spring.http.clients`: también valen para la interfaz.
+- Las pruebas: `ApisExternasTest` es la misma del paso 11.2 y sigue en verde.
+- Rick and Morty y PetStore siguen con `RestClient`, para que compares.
 
-   ```bash
-   mariadb -u root -p < db/springsecurity.sql
-   ```
+## Cómo abrirlo en IntelliJ
 
-2. Arranca la aplicación:
+1. En el menú **Git**, elige **Fetch**. Después abre la lista de ramas, busca `v2/11-2-extra-interfaz-http` en **Remote** y elige **Checkout**.
+2. Si IntelliJ avisa que cambió el `pom.xml`, pulsa el icono de recargar Maven.
+3. Enciende tu MariaDB con la base `springsecurity` del curso.
+4. Abre `ApisExternasTest` y pulsa el triángulo verde junto al nombre de la clase. No necesita internet.
+5. Arranca la aplicación, abre `http://localhost:8090/pokemon` y busca `pikachu`. Aquí sí necesitas internet.
 
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+En la terminal es `./mvnw test -Dtest=ApisExternasTest`. En Windows, `mvnw.cmd`.
 
-La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
+## Compara las dos ramas
 
-## Qué probar
+En IntelliJ, abre `PokemonService`, clic derecho, **Git > Compare with Branch** y elige `v2/11-2-spring-security-api-development`.
 
-- Entra y abre `/pokemon`, `/rickmorty` y `/pets`. Necesitas conexión a internet.
-- Busca `pikachu` y luego un nombre inventado: el segundo dice «Pokémon no encontrado».
-- Arranca con `API_POKEAPI_URL=http://localhost:1` y busca otra vez: ahora dice que PokéAPI no responde.
-- Entra como USER a `/pets`: el botón Eliminar no aparece. Con ADMIN sí.
-
-Las mismas comprobaciones están automatizadas: `./mvnw test`.
+Ahora contesta: si PokéAPI cambia la ruta, ¿qué archivo tocas en cada rama?

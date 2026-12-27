@@ -18,11 +18,15 @@ spring:
       hibernate:
         #dialect: ${SPRING_DDL_DIALECT:org.hibernate.dialect.MariaDBDialect}
         format_sql: ${SPRING_FORMAT_SQL:true}
-  # Tiempos de espera de RestClient: sin ellos, una API lenta detiene tu aplicacion
+  # Tiempos de espera para las tres APIs: sin ellos, una API lenta detiene tu aplicacion
   http:
     clients:
       connect-timeout: ${API_CONNECT_TIMEOUT:3s}
       read-timeout: ${API_READ_TIMEOUT:5s}
+    # "pokeapi" es el grupo de @ImportHttpServices
+    serviceclient:
+      pokeapi:
+        base-url: ${apis.pokeapi}
 
 # APIs externas
 apis:
