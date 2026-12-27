@@ -1,5 +1,7 @@
 # Ejercicio. Tu primer log
 
+> Esta rama es la solución. Intenta primero el ejercicio en la rama sin `-solucion`.
+
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
 Es el hola mundo del paso 0 con un controlador más, que escribe en la consola con `System.out`. Lo dejas con un log que sirva.

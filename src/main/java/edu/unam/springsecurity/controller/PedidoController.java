@@ -1,5 +1,6 @@
 package edu.unam.springsecurity.controller;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Paga cualquier pedido y funciona; el 500 falla a proposito.
  * En un sistema real, pagar seria un POST. Aqui es GET para probarlo desde el navegador.
  */
+@Slf4j
 @RestController
 @RequestMapping("/pedidos")
 public class PedidoController {
@@ -17,16 +19,19 @@ public class PedidoController {
 
     @GetMapping("/{id}/pagar")
     public String pagar(@PathVariable int id) {
-        System.out.println("Entrando a pagar...");
-        System.out.println("Cobrando a la tarjeta " + TARJETA);
+        log.debug("entrando a pagar id={}", id);
         try {
             cobrar(id);
-            System.out.println("Pedido " + id + " pagado");
+            log.info("pedido pagado id={} tarjeta=****{}", id, ultimosCuatro());
             return "Pedido " + id + " pagado";
         } catch (IllegalStateException e) {
-            System.out.println("Error al pagar");
+            log.error("no se pudo pagar id={}", id, e);
             return "No se pudo pagar. Intenta de nuevo.";
         }
+    }
+
+    private String ultimosCuatro() {
+        return TARJETA.substring(TARJETA.length() - 4);
     }
 
     private void cobrar(int id) {
