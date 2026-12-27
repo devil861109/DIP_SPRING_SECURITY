@@ -1,5 +1,7 @@
 # Ejercicio. Dale permiso a tu front
 
+> Esta rama es la solución. Intenta primero el ejercicio en la rama sin `-solucion`.
+
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
 Una página en el puerto 5500 le pide datos a tu API. El navegador la bloquea hasta que tú das permiso.

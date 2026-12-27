@@ -24,7 +24,6 @@ import java.time.LocalDateTime;
 @Slf4j
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin("*")
 public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JWTTokenProvider jwtTokenProvider;

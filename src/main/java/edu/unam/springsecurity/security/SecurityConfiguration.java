@@ -24,8 +24,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.security.SecureRandom;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -84,7 +88,15 @@ public class SecurityConfiguration {
         return new ProviderManager(authenticationProvider());
     }
 
-    // EJERCICIO: escribe aquí el bean corsConfigurationSource.
-    // Da permiso a http://localhost:5500, con GET y POST, y con las cabeceras Authorization y Content-Type.
-    // La línea .cors() de arriba lo va a usar.
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        var cors = new CorsConfiguration();
+        cors.setAllowedOrigins(List.of("http://localhost:5500"));
+        cors.setAllowedMethods(List.of("GET", "POST"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        cors.setMaxAge(3600L);
+        var rutas = new UrlBasedCorsConfigurationSource();
+        rutas.registerCorsConfiguration("/**", cors);
+        return rutas;
+    }
 }
