@@ -46,6 +46,8 @@ public class SecurityConfiguration {
                         .requestMatchers("/user").hasAnyAuthority("USER")
                         .requestMatchers("/admin").hasAnyAuthority("ADMIN")
                         .requestMatchers("/api/**").permitAll()
+                        // Un 403 pasa por /error. Si /error pide token, el cliente termina viendo un 401.
+                        .requestMatchers("/error").permitAll()
                         .requestMatchers("/v1/**").authenticated()
                         .anyRequest().authenticated()
                 )
