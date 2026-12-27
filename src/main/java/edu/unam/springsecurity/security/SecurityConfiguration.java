@@ -83,4 +83,8 @@ public class SecurityConfiguration {
         //your AuthenticationProvider must return UserDetails object
         return new ProviderManager(authenticationProvider());
     }
+
+    // EJERCICIO: escribe aquí el bean corsConfigurationSource.
+    // Da permiso a http://localhost:5500, con GET y POST, y con las cabeceras Authorization y Content-Type.
+    // La línea .cors() de arriba lo va a usar.
 }

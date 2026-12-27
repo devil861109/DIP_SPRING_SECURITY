@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Contactos</title>
+<!-- Este es el front. Vive en el puerto 5500 y le pide datos a tu API, en el 8090. -->
+<h1>Tipos de contacto</h1>
+<button id="entrar">1. Entrar</button>
+<button id="ver">2. Ver contactos</button>
+<pre id="res">Pulsa los botones en orden.</pre>
+<script>
+const API = "http://localhost:8090";
+let token = "";
+
+entrar.onclick = () => fetch(API + "/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "user@unam.mx", password: "user" })
+  })
+  .then(r => r.ok ? r.json() : Promise.reject("La API respondió " + r.status))
+  .then(datos => { token = datos.token; res.textContent = "Ya tengo el token."; })
+  .catch(e => res.textContent = e);
+
+ver.onclick = () => fetch(API + "/v1/contact-type/get-contact-types", {
+    headers: { "Authorization": "Bearer " + token }
+  })
+  .then(r => r.ok ? r.json() : Promise.reject("La API respondió " + r.status))
+  .then(datos => res.textContent = JSON.stringify(datos, null, 2))
+  .catch(e => res.textContent = e);
+</script>
+</html>
