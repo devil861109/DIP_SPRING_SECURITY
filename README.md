@@ -17,7 +17,7 @@ Sale de: `v2/14-1-spring-security-oauth2-keycloak-api` · Solución: `v2/14-1-ej
 ## Qué ya viene en la rama
 
 - `application.yml`, `SecurityConfiguration` y `RegistroDeToken`: ahí están los problemas.
-- `EjercicioTest`: cuatro pruebas. No necesitan Keycloak ni base de datos.
+- `EjercicioTest`: cuatro pruebas. No necesitan Keycloak, pero sí la base de datos: enciende MariaDB (`localhost:3306`, base `springsecurity`) antes de ejecutarlas.
 
 ## Cómo abrirlo en IntelliJ
 
