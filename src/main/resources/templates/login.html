@@ -63,6 +63,12 @@
                         </div>
                     </div>
                 </form>
+                <!-- Segundo factor: pide un enlace de un solo uso -->
+                <form method="post" th:action="@{/ott/generate}">
+                    <div th:if="${param.enviado}" class="alert alert-success">Si la cuenta existe, ya te mandamos el enlace.</div>
+                    <input type="text" name="username" class="form-control" placeholder="Username" required=""/>
+                    <button type="submit" class="btn btn-default">Send me a link</button>
+                </form>
             </section>
         </div>
     </div>

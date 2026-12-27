@@ -13,9 +13,15 @@ import java.util.stream.Collectors;
 public class UserDetailsImpl implements UserDetails {
     private Collection<? extends GrantedAuthority> authorities;
     private final UserInfo userInfo;
+    private final boolean bloqueado;
 
     public UserDetailsImpl(UserInfo userInfo) {
+        this(userInfo, false);
+    }
+
+    public UserDetailsImpl(UserInfo userInfo, boolean bloqueado) {
         this.userInfo = userInfo;
+        this.bloqueado = bloqueado;
     }
 
     public static UserDetailsImpl build(UserInfo user) {
@@ -93,7 +99,7 @@ public class UserDetailsImpl implements UserDetails {
      */
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return !bloqueado; // 5 contraseñas equivocadas seguidas
     }
 
     /**

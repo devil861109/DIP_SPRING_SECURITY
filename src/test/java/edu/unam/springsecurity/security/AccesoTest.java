@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.FactorGrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +26,9 @@ class AccesoTest {
     @Autowired
     private UserInfoRepository usuarios;
 
+    private static final GrantedAuthority CONTRASENA = FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY);
+    private static final GrantedAuthority ENLACE = FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.OTT_AUTHORITY);
+
     @Test
     void portadaYRegistroPublicos() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk());
@@ -37,12 +42,12 @@ class AccesoTest {
 
     @Test
     void usuarioNoEntraAAdmin() throws Exception {
-        mvc.perform(get("/admin").with(user("user").authorities(new SimpleGrantedAuthority("USER")))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin").with(user("user").authorities(new SimpleGrantedAuthority("USER"), CONTRASENA, ENLACE))).andExpect(status().isForbidden());
     }
 
     @Test
     void adminSiEntra() throws Exception {
-        mvc.perform(get("/admin").with(user("admin").authorities(new SimpleGrantedAuthority("ADMIN")))).andExpect(status().isOk());
+        mvc.perform(get("/admin").with(user("admin").authorities(new SimpleGrantedAuthority("ADMIN"), CONTRASENA, ENLACE))).andExpect(status().isOk());
     }
 
     @Test

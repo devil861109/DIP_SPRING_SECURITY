@@ -21,10 +21,12 @@ import java.util.stream.Collectors;
 @Component
 public class UserDetailsServiceImpl implements UserDetailsService {
     private final UserInfoRepository userInfoRepository;
+    private final IntentosDeLogin intentos;
 
     @Autowired
-    public UserDetailsServiceImpl(UserInfoRepository userInfoRepository) {
+    public UserDetailsServiceImpl(UserInfoRepository userInfoRepository, IntentosDeLogin intentos) {
         this.userInfoRepository = userInfoRepository;
+        this.intentos = intentos;
     }
 
     @Override
@@ -39,7 +41,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         //return new User();
         //ELIJO, si me voy por mi implementacion de UserDetailsImpl o por la de Spring Security (USER)
         //return new User(userName, password, authorities);
-        return UserDetailsImpl.build(userInfo);
+        return new UserDetailsImpl(userInfo, intentos.bloqueado(username));
         //return UserDetailsImpl.build2(userInfo);
     }
 }

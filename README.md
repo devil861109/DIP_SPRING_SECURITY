@@ -1,20 +1,23 @@
-# Paso 8. Registro de usuarios
+# Extra del paso 8. Proteger el login
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-Una persona nueva puede crear su cuenta.
+Rama opcional, para verla o probarla después de clase. El paso 10 no depende de ella.
+Trae dos cosas: un límite de intentos y un segundo factor para `/admin`.
 
-Rama de este paso: `v2/8-spring-security-user-registry`
+Rama: `v2/8-extra-proteger-login`
 
-Rama anterior: `v2/7-spring-security-db-configuration` · Rama siguiente: `v2/10-spring-security-ldap-unboundid`
+Sale de: `v2/8-spring-security-user-registry` · El curso sigue en: `v2/10-spring-security-ldap-unboundid`
 
 **Versiones:** Java 17 o superior, Spring Boot 4.2.1, Spring Security 7.2, MariaDB 10.6 o superior.
 
-## Qué se agrega en este paso
+## Qué se agrega
 
-- `HomeController`: `GET /register` y `POST /process_register`.
-- `templates/signup_form.html` y `register_success.html`.
-- `FLUJO.md`: el recorrido del login, clase por clase.
+- `IntentosDeLogin`: escucha los avisos de Spring Security y cuenta las contraseñas equivocadas de cada correo.
+- `UserDetailsImpl.isAccountNonLocked()`: responde `false` cuando la cuenta juntó 5 fallos en 15 minutos.
+- `SecurityConfiguration`: `@EnableMultiFactorAuthentication` y `/admin` con dos factores, la contraseña y un enlace de un solo uso.
+- `EnlacePorConsola`: entrega el enlace. Aquí sale en la consola; en un sistema real va por correo.
+- `login.html`: el segundo formulario, para pedir el enlace.
 
 ## Cómo ejecutarlo
 
@@ -34,11 +37,25 @@ La aplicación queda en `http://localhost:8090`. En Windows usa `mvnw.cmd`.
 
 ## Qué probar
 
-- Crea una cuenta en `/register` y entra con ella.
-- Consulta la tabla de usuarios: la contraseña está guardada como hash de BCrypt.
+Límite de intentos:
 
-Las mismas comprobaciones están automatizadas: `./mvnw test`.
+1. Escribe 5 veces una contraseña equivocada para `user@unam.mx`.
+2. Escribe la correcta: tampoco entra. `admin@unam.mx` sí puede entrar.
+3. Espera 15 minutos o reinicia la aplicación, y vuelve a entrar.
+
+Segundo factor:
+
+1. Entra con `admin@unam.mx` y `admin`, y abre `/admin`: regresa al login porque falta un factor.
+2. En el segundo formulario escribe `admin@unam.mx` y presiona "Send me a link".
+3. Copia el enlace de la consola, ábrelo en el mismo navegador y confirma.
+4. `/admin` ya abre.
+
+Las mismas comprobaciones están automatizadas en `ProtegerLoginTest`: `./mvnw test`.
 
 ## Para comentar en clase
 
-- El rol lo asigna el servidor. Nunca se toma del formulario, porque cualquiera podría registrarse como administrador.
+- Spring Security no trae el límite de intentos: avisa de cada fallo y tú decides qué hacer.
+- Bloquear por correo tiene un costo: alguien puede dejar fuera a otra persona fallando a propósito. Por eso la espera es corta.
+- La cuenta vive en memoria. Con varios servidores se guarda en la base de datos o en Redis.
+- El mensaje de error es el mismo para la contraseña equivocada y la cuenta bloqueada, para no dar pistas.
+- El enlace dura 5 minutos y sirve una sola vez.
