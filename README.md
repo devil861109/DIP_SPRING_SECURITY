@@ -2,7 +2,7 @@
 
 Diplomado de Java, UNAM. Módulo 09, Spring Security.
 
-Mides los cuatro algoritmos en tu computadora, corriges código y revisas tablas con contraseñas bien y mal guardadas.
+Mides seis algoritmos en tu computadora con la misma contraseña, corriges código y revisas tablas con contraseñas bien y mal guardadas.
 
 Es individual.
 
@@ -14,7 +14,7 @@ Sale de: `v2/3-spring-security-thymeleaf-integration2` · Solución: `v2/3-ejerc
 
 ## Qué ya viene en la rama
 
-- `MideAlgoritmosTest`: mide bcrypt, Argon2id, PBKDF2 y scrypt.
+- `MideAlgoritmosTest`: mide MD5, SHA-256, bcrypt, PBKDF2, scrypt y Argon2id. Cada uno tiene su método, igual que en las láminas.
 - `Registro` y `Migracion`: el código que vas a corregir, cada uno con su prueba.
 - `db/passwords_demo.sql`: las tablas de ejemplo. `VerTablas` las muestra sin base de datos.
 - `TablasTest`: comprueba que las tablas son reales. Ya está en verde.
@@ -33,18 +33,23 @@ En la terminal es `./mvnw test -Dtest=MideAlgoritmosTest`. En Windows, `mvnw.cmd
 
 ### Ejercicio 1. Mide los algoritmos
 
-1. Ejecuta `MideAlgoritmosTest` con el triángulo verde y mira la consola.
-2. Elige el costo de bcrypt que quede entre 250 y 500 ms en tu computadora.
-3. Llena la tabla con tus números:
+Todos los métodos guardan la contraseña de Ana, `Verano2026`, con el mismo cronómetro.
+
+1. Antes de ejecutar, escribe tu apuesta: ¿cuál va a tardar más y cuál menos?
+2. Ejecuta `MideAlgoritmosTest` y mira la consola. El triángulo verde de la clase corre todo. El de cada método corre un solo algoritmo.
+3. Mira las cinco líneas de `costosDeBcrypt` y elige el costo que quede entre 250 y 500 ms en tu computadora.
+4. Llena la tabla con tus números y revisa si ganaste tu apuesta:
 
 | Algoritmo | Tiempo en tu computadora | Memoria | Largo del hash |
 |---|---|---|---|
-| bcrypt, costo __ | | 4 KB | 60 |
-| Argon2id, 19 MB y 2 vueltas | | 19 MB | 97 |
+| MD5 | | casi nada | 32 |
+| SHA-256 | | casi nada | 64 |
+| bcrypt, costo 12 | | 4 KB | 60 |
 | PBKDF2, 600 mil vueltas | | casi nada | 96 |
 | scrypt, N = 131072 | | 128 MB | 77 |
+| Argon2id, 19 MB y 2 vueltas | | 19 MB | 97 |
 
-Como referencia, en un servidor de prueba de 4 núcleos salió: bcrypt 12, 244 ms; Argon2id, 28 ms; PBKDF2, 120 ms; scrypt, 396 ms. Argon2id es el más rápido de la tabla y no por eso el más débil: lo que encarece el ataque es la memoria.
+Como referencia, en un servidor de prueba de 4 núcleos salió: MD5 y SHA-256, menos de 0.1 ms; bcrypt 12, 290 ms; PBKDF2, 180 ms; scrypt, 495 ms; Argon2id, 30 ms. Argon2id es rápido y no por eso es débil: lo que encarece el ataque es la memoria. MD5 y SHA-256 están aquí solo para comparar. No se usan para contraseñas.
 
 ### Ejercicio 2. Revisa este código
 
